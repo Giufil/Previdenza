@@ -6,7 +6,7 @@ const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 
-const FPS = 30, W = 1080, H = 1920; let END = 19.8;
+const FPS = parseInt(process.env.FPS || "60"), W = 1080, H = 1920; let END = 19.8;
 const root = path.resolve(__dirname, '..');
 
 (async () => {

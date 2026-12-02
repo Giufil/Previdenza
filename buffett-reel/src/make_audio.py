@@ -14,6 +14,8 @@ import numpy as np, wave, json, os
 SR = 48000
 DUR = 41.4
 N = int(SR * DUR)
+SPEED = 1.15            # il video riproduce la timeline 1,15x più veloce
+DUR_OUT = 36.0          # durata reale del video
 rng = np.random.default_rng(11)
 BEAT = 0.6
 BAR = 2.4
@@ -239,7 +241,7 @@ def tick(f=2600, a=0.05):
 
 
 for c in json.load(open(os.path.join(os.path.dirname(__file__), 'cues.json'))):
-    k, t = c['type'], c['t']; p = c.get('pan', 0)
+    k, t = c['type'], c['t'] / SPEED; p = c.get('pan', 0)   # cue sulla timeline interna -> tempo reale
     if k == 'boom': fx.add(boom(), t)
     elif k == 'riser': fx.add(riser(c.get('dur', 1)), t - c.get('dur', 1))
     elif k == 'whoosh': fx.add(whoosh(c.get('dur', .7)), t - c.get('dur', .7) * .6, p)
@@ -259,14 +261,13 @@ pk = max(np.abs(mixL).max(), np.abs(mixR).max())
 mixL = np.tanh(mixL / pk * 1.1) / np.tanh(1.1) * 0.9
 mixR = np.tanh(mixR / pk * 1.1) / np.tanh(1.1) * 0.9
 pcm = (np.stack([mixL, mixR], 1) * 32767).astype(np.int16)
-out = os.path.join(os.path.dirname(__file__), '..', 'audio', 'soundtrack.wav')
-with wave.open(out, 'wb') as w:
-    w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
-print('ok', out)
+# La musica non è più usata (l'utente aggiunge la propria): il file soundtrack.wav non viene scritto.
 
 # ----------------------------------------------------------------- SOLO EFFETTI (senza musica)
 # Per chi aggiunge una propria musica: tick, whoosh, chime e impatti sincronizzati, a -6 dBFS di picco.
-fl = reverb(fx.L, 1.8, .25) * fade; fr = reverb(fx.R, 1.9, .25) * fade
+N2 = int(SR * DUR_OUT); t2 = np.arange(N2) / SR
+fade2 = np.clip((DUR_OUT - t2) / 1.5, 0, 1) ** 1.3 * np.clip(t2 / 0.03, 0, 1)
+fl = reverb(fx.L, 1.8, .25)[:N2] * fade2; fr = reverb(fx.R, 1.9, .25)[:N2] * fade2
 pk = max(np.abs(fl).max(), np.abs(fr).max())
 fl = fl / pk * 0.5; fr = fr / pk * 0.5
 pcm = (np.stack([fl, fr], 1) * 32767).astype(np.int16)
