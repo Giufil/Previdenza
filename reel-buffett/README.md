@@ -1,33 +1,41 @@
-# Reel "Warren Buffett" – progetto sorgente
+# Reel "Warren Buffett" – progetto sorgente (v2)
 
-Montaggio programmatico in [Remotion](https://www.remotion.dev) (React). 1080×1920, 30 fps, 115,5 s.
+Montaggio programmatico in [Remotion](https://www.remotion.dev) (React). 1080×1920, 30 fps, ~105,6 s.
 
 ## Struttura
 | Percorso | Contenuto |
 |---|---|
-| `src/Reel.tsx` | **Timeline completa**: ogni scena, foto, grafica e titolo con i tempi in secondi (riferiti al video originale) |
-| `src/components/Talk.tsx` | Zoom/punch-in digitali sul video originale (`SHOTS`) |
-| `src/components/Captions.tsx` | Sottotitoli karaoke (parola attiva oro, parole chiave più grandi). `CAPTION_MUTES` = intervalli senza sottotitoli (es. il quadro) |
+| `src/Reel.tsx` | **Timeline completa**: scene, foto, grafiche, titoli. Tempi in secondi del **video originale**; la conversione al montaggio è automatica |
+| `src/data/edl.json` | Lista dei tagli (pause, sguardo all'orologio a ~1:21) e accelerazioni (max +15%) generata da `tools/build_edl.py` |
+| `src/theme.ts` | Palette, font, layout (volto nel terzo superiore, banda grafiche sul busto, sottotitoli a 470 px dal bordo inferiore) e mappa dei tempi `outToOrig` / `origToOut` |
+| `src/components/Talk.tsx` | Inquadratura: volto tenuto a y≈600 grazie al face tracking (`src/data/face.ts`), scala quasi fissa, unico zoom sulla copertina del libro |
+| `src/components/Captions.tsx` | Sottotitoli karaoke (parola attiva oro, parole chiave più grandi), sempre visibili, anche sul quadro |
 | `src/data/captions.ts` | Testo e tempi parola per parola (Whisper + correzioni manuali + verifica con VAD) |
-| `src/components/Graphics.tsx` | Mappa, grafico 19,9% vs 10,4%, interesse composto, lezioni, curva di mercato, quadro, end card |
-| `audio/compose.py` | Colonna sonora originale ed effetti sonori sintetizzati (125 cue sincronizzati) |
+| `src/components/Graphics.tsx` | Mappa, portafoglio Berkshire, interesse composto, grafico 1.000 € (19,9% vs 10,4%), lezioni, curva di mercato, trasferimento impazienti→pazienti, quadro incorniciato, end card |
+| `audio/compose.py` | Colonna sonora originale ed effetti sonori sintetizzati, mappati sul montaggio tramite `edl.json` |
 | `audio/mix.sh` | Mix finale: voce trattata + musica in ducking + SFX, −14 LUFS / −1,5 dBTP |
+| `tools/build_edl.py`, `tools/apply_edl.py` | Generano i tagli e il video/voce montati |
 | `CREDITS.md` | Autori e licenze di tutte le immagini |
+
+## Rigenerare il video montato (non versionato, ~200 MB)
+Il sorgente è HDR (HLG, BT.2020): viene convertito in SDR BT.709 con tone-mapping per mantenere colori e contrasto reali.
+```bash
+python3 tools/build_edl.py audio16k.wav words.json edl.json            # opzionale: rigenera i tagli
+python3 tools/apply_edl.py SORGENTE.mp4 src/data/edl.json public/media/talk_edit.mp4 voce_montata.wav
+```
 
 ## Modificare
 ```bash
 npm i
-npx remotion studio          # anteprima interattiva
+npx remotion studio
 ```
-- Cambiare un testo/tempo: `src/Reel.tsx`.
-- Correggere una parola dei sottotitoli: `src/data/captions.ts` (campo `t`; `k: true` = parola evidenziata).
-- Il video originale `public/media/talk.mp4` non è nel repository (225 MB): va rigenerato dal file sorgente con
-  `ffmpeg -i SORGENTE.mp4 -vf "eq=contrast=1.06:saturation=1.06:gamma=0.98,colorbalance=rs=0.03:bs=-0.04:rm=0.025:bm=-0.03:rh=0.01:bh=-0.02,curves=master='0/0.02 0.5/0.5 1/0.98'" -c:v libx264 -crf 14 -g 15 -an public/media/talk.mp4`
+- Testo/tempo di una grafica: `src/Reel.tsx`.
+- Parola dei sottotitoli: `src/data/captions.ts` (`k: true` = parola evidenziata).
 
 ## Render
 ```bash
-npx remotion render ReelBuffett video.mp4 --muted --crf=15        # immagine
-python3 audio/compose.py audio/out && audio/mix.sh voce_originale.wav   # audio
+npx remotion render ReelBuffett video.mp4 --muted --crf=14
+python3 audio/compose.py audio/out && audio/mix.sh voce_montata.wav
 ffmpeg -i video.mp4 -i audio/out/final_mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 320k -shortest reel.mp4
 ```
 `remotion.config.ts` punta al Chromium dell'ambiente cloud; su un altro computer rimuovere la riga `setBrowserExecutable`.

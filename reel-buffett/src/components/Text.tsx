@@ -1,6 +1,6 @@
 import React from "react";
-import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
-import { C, SANS, SERIF, env, prog, easeOut } from "../theme";
+import { AbsoluteFill, interpolate } from "remotion";
+import { BAND, C, SANS, SERIF, env, prog, easeOut, useOrigT } from "../theme";
 
 export type Line = {
   text: string;
@@ -21,23 +21,28 @@ export const KineticTitle: React.FC<{
   top?: number;
   align?: "center" | "left";
   scrim?: boolean;
-}> = ({ lines, start, end, top = 250, align = "center", scrim = true }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const t = frame / fps;
+  zone?: "band" | "top";
+}> = ({ lines, start, end, top, align = "center", scrim = true, zone = "band" }) => {
+  const y = top ?? (zone === "band" ? BAND.top + 10 : 250);
+  const t = useOrigT();
   if (t < start - 0.05 || t > end + 0.05) return null;
   const o = env(t, start, end, 0.15, 0.3);
   return (
     <AbsoluteFill style={{ opacity: o, pointerEvents: "none" }}>
       {scrim ? (
         <AbsoluteFill
-          style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.35) 30%, rgba(0,0,0,0) 46%)" }}
+          style={{
+            background:
+              zone === "band"
+                ? "linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.55) 50%, rgba(0,0,0,0.6) 70%, rgba(0,0,0,0.6) 100%)"
+                : "linear-gradient(180deg, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.35) 30%, rgba(0,0,0,0) 46%)",
+          }}
         />
       ) : null}
       <div
         style={{
           position: "absolute",
-          top,
+          top: y,
           left: 70,
           right: 70,
           textAlign: align,
@@ -85,9 +90,7 @@ export const KineticTitle: React.FC<{
 
 /** Thin gold rule that draws from the centre */
 export const GoldRule: React.FC<{ at: number; y: number; width?: number; start: number; end: number }> = ({ at, y, width = 260, start, end }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const t = frame / fps;
+  const t = useOrigT();
   if (t < start || t > end) return null;
   const p = prog(t, at, at + 0.6);
   return (
@@ -105,19 +108,6 @@ export const GoldRule: React.FC<{ at: number; y: number; width?: number; start: 
   );
 };
 
-/** Counter that rolls a number from `from` to `to` */
-export const useCounter = (from: number, to: number, a: number, b: number, decimals = 0) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const t = frame / fps;
-  const v = interpolate(t, [a, b], [from, to], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: easeOut,
-  });
-  return v.toLocaleString("it-IT", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
-};
-
 /** Big number with label used for 1965 / 1.000 miliardi */
 export const BigStat: React.FC<{
   start: number;
@@ -133,10 +123,8 @@ export const BigStat: React.FC<{
   top?: number;
   size?: number;
   grouping?: boolean;
-}> = ({ start, end, pre, from, to, countA, countB, decimals = 0, suffix = "", caption, top = 260, size = 170, grouping = true }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const t = frame / fps;
+}> = ({ start, end, pre, from, to, countA, countB, decimals = 0, suffix = "", caption, top = BAND.top + 5, size = 150, grouping = true }) => {
+  const t = useOrigT();
   const val = interpolate(t, [countA, countB], [from, to], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: easeOut });
   if (t < start - 0.05 || t > end + 0.05) return null;
   const txt = grouping
@@ -146,7 +134,7 @@ export const BigStat: React.FC<{
   const s = 0.9 + 0.1 * prog(t, start, start + 0.5);
   return (
     <AbsoluteFill style={{ opacity: o }}>
-      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.3) 28%, rgba(0,0,0,0) 44%)" }} />
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.55) 50%, rgba(0,0,0,0.6) 100%)" }} />
       <div style={{ position: "absolute", top, width: "100%", textAlign: "center", transform: `scale(${s})` }}>
         {pre ? (
           <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 36, letterSpacing: "0.3em", color: C.white, marginBottom: 4 }}>{pre}</div>
@@ -177,9 +165,7 @@ export const BigStat: React.FC<{
 
 /** Hook / end-card wordmark with a light sweep across the letters */
 export const NameReveal: React.FC<{ text: string; at: number; size?: number; color?: string }> = ({ text, at, size = 118, color = C.gold }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const t = frame / fps;
+  const t = useOrigT();
   const p = prog(t, at, at + 0.9);
   const sweep = interpolate(t, [at + 0.3, at + 1.5], [-30, 130], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (

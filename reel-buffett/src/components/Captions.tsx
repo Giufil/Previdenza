@@ -1,13 +1,11 @@
 import React from "react";
-import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, interpolate } from "remotion";
 import { CAPTION_PAGES } from "../data/captions";
-import { C, SANS } from "../theme";
+import { C, CAPTION_BOTTOM, SANS, useOrigT } from "../theme";
 
 /** Time ranges where captions are intentionally hidden (title already says it / painting must stay clean) */
 export const CAPTION_MUTES: [number, number][] = [
   [0, 2.25], // hook title shows the same words
-  [90.85, 96.0], // kinetic quote of lesson 4
-  [99.3, 103.45], // the office painting: nothing on top of it
   [111.1, 999], // end card
 ];
 
@@ -15,9 +13,7 @@ export const CAPTION_MUTES: [number, number][] = [
 const LEAD = 0.06;
 
 export const KaraokeCaptions: React.FC = () => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const t = frame / fps;
+  const t = useOrigT();
   if (CAPTION_MUTES.some(([a, b]) => t >= a && t < b)) return null;
   // Show a page from its first word until the next page starts (max 0.6s after its last word)
   const idx = CAPTION_PAGES.findIndex((p, i) => {
@@ -35,7 +31,7 @@ export const KaraokeCaptions: React.FC = () => {
           position: "absolute",
           left: 110,
           right: 110,
-          bottom: 330,
+          bottom: CAPTION_BOTTOM,
           display: "flex",
           flexWrap: "wrap",
           justifyContent: "center",

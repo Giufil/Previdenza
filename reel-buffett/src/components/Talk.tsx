@@ -1,64 +1,71 @@
 import React from "react";
 import { AbsoluteFill, OffthreadVideo, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-import { easeInOut } from "../theme";
+import EDL from "../data/edl.json";
+import { FACE } from "../data/face";
+import { FACE_Y, easeInOut, outToOrig } from "../theme";
 
 /**
- * Digital camera moves on the original take.
- * Each shot: [start, end, scaleFrom, scaleTo, originX, originY, easeSeconds?]
- * A change of scale between consecutive shots reads as a "punch-in" cut;
- * inside a shot the scale glides slowly (natural push-in).
- * Face is around (530, 760) in the 1080x1920 source.
+ * Re-framing of the edited take (public/media/talk_edit.mp4, already cut + tone-mapped).
+ * - The face is kept in the top third (FACE_Y) using smoothed face tracking.
+ * - Scale alternates very slightly (1.27 / 1.30) at each jump cut to hide the cut, with a slow 1.5% drift.
+ * - Only one deliberate zoom: the book cover when it is shown to camera.
  */
-type Shot = [number, number, number, number, number, number, number?];
-export const SHOTS: Shot[] = [
-  [0, 2.3, 1.2, 1.26, 540, 760], // HOOK tight
-  [2.3, 4.25, 1.0, 1.04, 540, 960], // wide: picks up the book
-  [4.25, 5.45, 1.08, 1.75, 600, 1190, 0.55], // smooth zoom onto the cover
-  [5.45, 6.0, 1.08, 1.1, 540, 900],
-  [6.0, 7.3, 1.45, 1.5, 560, 1290], // pages being flipped
-  [7.3, 9.5, 1.0, 1.04, 540, 960],
-  [9.5, 13.4, 1.14, 1.22, 540, 780],
-  [13.4, 23.6, 1.0, 1.05, 540, 900],
-  [23.6, 25.8, 1.18, 1.24, 540, 760], // 1965
-  [25.8, 31.0, 1.0, 1.04, 540, 900],
-  [31.0, 39.3, 1.06, 1.12, 540, 820],
-  [39.3, 41.6, 1.22, 1.28, 540, 760],
-  [41.6, 48.6, 1.0, 1.05, 540, 900],
-  [48.6, 61.3, 1.08, 1.1, 540, 820],
-  [61.3, 65.15, 1.2, 1.27, 540, 760], // mille miliardi
-  [65.15, 68.6, 1.0, 1.04, 540, 900],
-  [68.6, 71.6, 1.12, 1.16, 540, 800], // L1
-  [71.6, 76.4, 1.22, 1.27, 540, 760],
-  [76.4, 79.7, 1.06, 1.1, 540, 860], // L2
-  [79.7, 81.6, 1.24, 1.28, 540, 760],
-  [81.6, 86.5, 1.1, 1.14, 540, 820], // L3
-  [86.5, 90.4, 1.0, 1.04, 540, 900],
-  [90.4, 96.05, 1.05, 1.24, 540, 760], // L4 slow emotional push-in
-  [96.05, 103.45, 1.0, 1.06, 540, 880],
-  [103.45, 107.0, 1.12, 1.18, 540, 780], // finale
-  [107.0, 116, 1.0, 1.12, 540, 760],
-];
+const segs = EDL as { o0: number; o1: number; n0: number; n1: number }[];
+
+const faceAt = (o: number) => {
+  const i = Math.min(FACE.length - 2, Math.max(0, Math.floor(o / 0.5)));
+  const [t0, x0, y0] = FACE[i];
+  const [t1, x1, y1] = FACE[i + 1];
+  const k = Math.min(1, Math.max(0, (o - t0) / (t1 - t0)));
+  return { x: x0 + (x1 - x0) * k, y: y0 + (y1 - y0) * k };
+};
+
+// book cover shown to camera (original seconds)
+const COVER = { a: 4.2, b: 5.45, x: 600, y: 1190, s: 1.55 };
 
 export const Talk: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  const shot = SHOTS.find(([a, b]) => t >= a && t < b) ?? SHOTS[SHOTS.length - 1];
-  const [a, b, s0, s1, ox, oy, easeS] = shot;
-  const scale = easeS
-    ? interpolate(t, [a, a + easeS], [s0, s1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: easeInOut })
-    : interpolate(t, [a, b], [s0, s1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const o = outToOrig(t);
+  const segIdx = Math.max(0, segs.findIndex((s) => t < s.n1));
+  const seg = segs[segIdx] ?? segs[segs.length - 1];
+  const drift = interpolate(t, [seg.n0, seg.n1], [0, 0.015], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  let S = (segIdx % 2 === 0 ? 1.27 : 1.3) + drift;
+  const f = faceAt(o);
+  let fx = f.x;
+  let fy = f.y;
+  let tx = 540;
+  let ty = FACE_Y;
+  // cover zoom: blend from face framing to a centred view of the book, then back
+  const w = Math.min(
+    interpolate(o, [COVER.a, COVER.a + 0.45], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: easeInOut }),
+    interpolate(o, [COVER.b - 0.35, COVER.b], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: easeInOut }),
+  );
+  if (w > 0) {
+    S = S + (COVER.s - S) * w;
+    fx = fx + (COVER.x - fx) * w;
+    fy = fy + (COVER.y - fy) * w;
+    ty = ty + (800 - ty) * w;
+  }
+  // translate so that (fx, fy) lands on (tx, ty); clamp so the frame is always fully covered
+  let X = tx - fx * S;
+  let Y = ty - fy * S;
+  X = Math.min(0, Math.max(1080 - 1080 * S, X));
+  Y = Math.min(0, Math.max(1920 - 1920 * S, Y));
   return (
     <AbsoluteFill style={{ overflow: "hidden", backgroundColor: "black" }}>
       <OffthreadVideo
-        src={staticFile("media/talk.mp4")}
+        src={staticFile("media/talk_edit.mp4")}
         muted
         style={{
-          width: "100%",
-          height: "100%",
-          objectFit: "cover",
-          transform: `scale(${scale})`,
-          transformOrigin: `${ox}px ${oy}px`,
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: 1080,
+          height: 1920,
+          transformOrigin: "0 0",
+          transform: `translate(${X}px, ${Y}px) scale(${S})`,
         }}
       />
     </AbsoluteFill>

@@ -10,7 +10,23 @@ import numpy as np
 from scipy.signal import fftconvolve, butter, sosfilt
 
 SR = 48000
-DUR = 115.5
+# The edit (cuts + speed-ups) lives in src/data/edl.json: every musical section, automation point and
+# SFX cue below is written in ORIGINAL-take seconds and mapped to the edited timeline with O().
+_EDL = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "data", "edl.json")))
+
+
+def O(o):
+    last = _EDL[-1]
+    if o >= last["o1"]:
+        return last["n1"] + (o - last["o1"])
+    for s in _EDL:
+        if o < s["o1"]:
+            if o <= s["o0"]:
+                return s["n0"]
+            return s["n0"] + (o - s["o0"]) / (s["o1"] - s["o0"]) * (s["n1"] - s["n0"])
+
+
+DUR = float(np.ceil(O(115.0) * 30) / 30)
 N = int(DUR * SR)
 rng = np.random.default_rng(7)
 out_dir = sys.argv[1]
@@ -136,30 +152,30 @@ for b in range(nbars):
     if t0 > DUR:
         break
     name, tones, root = PROG[b % 4]
-    final = t0 >= 103.0
+    final = t0 >= O(103.0)
     if final:
         # ending: F – C – G – Am(add9) then hold
         fin = [([57, 60, 65], 41), ([55, 60, 64], 48), ([55, 59, 62], 43), ([57, 60, 64, 71], 45)]
-        tones, root = fin[min(3, int((t0 - 103.0) // bar))]
+        tones, root = fin[min(3, int((t0 - O(103.0)) // bar))]
     # strings pad: every bar (very soft in the intro, fuller from 41s)
-    bright = 0.4 if t0 < 41 else (1.0 if t0 < 65 else 0.7)
-    if t0 >= 90 and t0 < 103:
+    bright = 0.4 if t0 < O(41) else (1.0 if t0 < O(65) else 0.7)
+    if t0 >= O(90) and t0 < O(103):
         bright = 0.3
     ch = string_chord([midi(m) for m in tones] + [midi(tones[0] + 12)], bar * (2.0 if t0 + bar > DUR - 4 else 1.0), bright=bright)
     place(music_str, ch, t0, 1.0)
     # low strings root (from 13s)
-    if t0 >= 13 and not (90 <= t0 < 103):
+    if t0 >= O(13) and not (O(90) <= t0 < O(103)):
         lo = string_chord([midi(root - 12 + 12), midi(root)], bar, attack=0.6, release=1.2, bright=0.2)
         place(music_low, lo, t0, 0.9)
     # piano
-    if t0 < 13 or (90 <= t0 < 103):
+    if t0 < O(13) or (O(90) <= t0 < O(103)):
         # sparse: two high chord tones per bar
         place(music_piano, piano_note(midi(tones[2] + 12), beat * 2, 0.35), t0, 1, 0.6)
         place(music_piano, piano_note(midi(tones[0] + 12), beat * 2, 0.28), t0 + 2 * beat, 1, 0.4)
     elif final:
         # emotional melody over the final chords
-        mel = [76, 74, 72, 71] if t0 - 103.0 < bar * 3 else [72, 71, 69, 69]
-        idx = int((t0 - 103.0) // bar)
+        mel = [76, 74, 72, 71] if t0 - O(103.0) < bar * 3 else [72, 71, 69, 69]
+        idx = int((t0 - O(103.0)) // bar)
         place(music_piano, piano_note(midi(tones[0] + 12), bar, 0.3), t0, 1, 0.4)
         place(music_piano, piano_note(midi(mel[idx % 4]), beat * 1.5, 0.45), t0, 1, 0.6)
         place(music_piano, piano_note(midi(mel[(idx + 1) % 4]), beat * 2, 0.32), t0 + 2 * beat, 1, 0.6)
@@ -177,10 +193,10 @@ music = add_reverb(music, 0.38)
 # section dynamics (dB)
 auto = [
     (0, -6), (2.0, -8), (13.0, -9), (23.5, -8.5), (41.0, -7.5), (48.6, -6.5), (61.0, -6), (65.0, -8),
-    (89.6, -8), (90.6, -10), (99.2, -7.5), (103.4, -8), (106.0, -6.5), (111.1, -4), (114.0, -8), (115.5, -60),
+    (89.6, -8), (90.6, -10), (99.2, -7.5), (103.4, -8), (106.0, -6.5), (111.1, -4), (114.0, -8), (115.0, -60),
 ]
 tt = np.arange(N) / SR
-db = np.interp(tt, [a for a, _ in auto], [v for _, v in auto])
+db = np.interp(tt, [O(a) for a, _ in auto], [v for _, v in auto])
 music *= (10 ** (db / 20))[:, None]
 music /= np.max(np.abs(music)) / 0.5 if np.max(np.abs(music)) > 0.5 else 1
 
@@ -265,8 +281,17 @@ SHIM = shimmer()
 RIS = riser(0.9)
 
 cues = []
+_tick_n = [0]
+# v2 mix: softer, less intrusive transitions (whooshes -8 dB, hits -4 dB, no riser, half the ticks)
+_TRIM = {"w": -8, "ws": -8, "hit": -4, "hits": -4}
 def cue(kind, at, db):
-    cues.append((kind, at, db))
+    if kind == "riser":
+        return
+    if kind == "tick":
+        _tick_n[0] += 1
+        if _tick_n[0] % 2 == 0:
+            return
+    cues.append((kind, O(at), db + _TRIM.get(kind, 0)))
 
 # HOOK
 cue("hits", 0.02, -24); cue("hit", 0.92, -17); cue("shim", 0.95, -28); cue("w", 2.15, -24)
