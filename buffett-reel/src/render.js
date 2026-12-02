@@ -6,7 +6,7 @@ const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 
-const FPS = 30, END = 19.8, W = 1080, H = 1920;
+const FPS = 30, W = 1080, H = 1920; let END = 19.8;
 const root = path.resolve(__dirname, '..');
 
 (async () => {
@@ -16,6 +16,7 @@ const root = path.resolve(__dirname, '..');
   await page.goto('file://' + path.join(root, 'src', 'index.html'));
   await page.evaluate(() => window.ready);
   await page.waitForTimeout(300);
+  END = await page.evaluate(() => window.END || 19.8);
 
   if (mode === 'stills') {
     const dir = path.join(root, 'output', 'stills'); fs.mkdirSync(dir, { recursive: true });

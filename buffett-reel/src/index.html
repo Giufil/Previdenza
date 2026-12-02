@@ -5,444 +5,415 @@
 <title>Warren Buffett – Un'eredità che non smetterà di crescere</title>
 <link rel="stylesheet" href="../assets/fonts/local-fonts.css">
 <style>
-  :root{
-    --gold:#D4AF6A; --gold-l:#F3DDA6; --gold-d:#8F6B2F;
-    --ink:#0A0A0B; --anth:#1A1B1E;
-  }
+  :root{ --gold:#F2C14E; --gold-l:#FFE3A3; --gold-d:#C8922E; --navy:#0B1630; --ink:#05080F; }
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
   #stage{position:relative;width:1080px;height:1920px;overflow:hidden;
-    background:radial-gradient(ellipse 120% 70% at 50% 30%,#1b1b1f 0%,#0b0b0d 55%,#000 100%)}
+    background:radial-gradient(ellipse 110% 65% at 55% 26%,#1B2D57 0%,#0D1834 42%,#060B18 78%,#03060D 100%)}
   .abs{position:absolute;left:0;top:0}
+  canvas.abs{pointer-events:none}
+
   /* ---------- FOTO ---------- */
-  #photoWrap{position:absolute;left:0;top:0;width:1080px;height:1920px}
   #photo{position:absolute;left:-84px;top:-10px;width:1280px;height:1560px;
     background:url('../assets/photo/buffett_ku_cutout.png') center top/100% 100% no-repeat;
     transform-origin:49% 31%;
     -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 47%,rgba(0,0,0,.5) 57%,transparent 67%);
             mask-image:linear-gradient(to bottom,#000 0%,#000 47%,rgba(0,0,0,.5) 57%,transparent 67%);}
-  #backGlow{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none;
-    background:radial-gradient(ellipse 52% 28% at 54% 25%,rgba(255,196,120,.42) 0%,rgba(190,130,60,.16) 45%,transparent 75%)}
+  #backGlow{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse 55% 30% at 55% 25%,rgba(255,206,120,.55) 0%,rgba(242,170,70,.20) 45%,transparent 75%)}
   #shade{position:absolute;inset:0;mix-blend-mode:multiply;pointer-events:none;
-    background:linear-gradient(100deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.30) 30%,rgba(0,0,0,0) 55%),
-               linear-gradient(to bottom,rgba(0,0,0,0) 40%,rgba(0,0,0,.35) 60%)}
-  #photoEdge{position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(to bottom,rgba(0,0,0,.30),transparent 10%)}
-  #warm{position:absolute;inset:0;mix-blend-mode:soft-light;opacity:0;
-    background:radial-gradient(ellipse 70% 45% at 42% 30%,#ffb45c 0%,rgba(255,150,60,.35) 45%,transparent 75%)}
-  #beam{position:absolute;left:-600px;top:-200px;width:700px;height:2600px;mix-blend-mode:screen;opacity:0;
-    background:linear-gradient(90deg,transparent,rgba(255,214,150,.20) 40%,rgba(255,236,200,.35) 50%,rgba(255,214,150,.20) 60%,transparent);
-    transform:rotate(18deg);filter:blur(30px)}
-  #darkness{position:absolute;inset:0;pointer-events:none}
+    background:linear-gradient(100deg,rgba(10,20,50,.45) 0%,rgba(10,20,50,.15) 32%,rgba(0,0,0,0) 55%),
+               linear-gradient(to bottom,rgba(0,0,0,0) 42%,rgba(5,10,25,.45) 60%)}
+  #beam{position:absolute;left:-600px;top:-300px;width:520px;height:2700px;mix-blend-mode:screen;opacity:0;
+    background:linear-gradient(90deg,transparent,rgba(255,214,140,.25) 40%,rgba(255,244,215,.55) 50%,rgba(255,214,140,.25) 60%,transparent);
+    transform:rotate(20deg);filter:blur(24px)}
+  #flash{position:absolute;inset:0;background:radial-gradient(ellipse at 55% 30%,rgba(255,236,190,.9),rgba(255,200,110,.25) 50%,transparent 80%);mix-blend-mode:screen;opacity:0;pointer-events:none}
   #vignette{position:absolute;inset:0;pointer-events:none;
-    background:radial-gradient(ellipse 85% 65% at 50% 38%,transparent 45%,rgba(0,0,0,.55) 80%,rgba(0,0,0,.9) 100%)}
-  #fx{position:absolute;left:0;top:0}
-  #grain{position:absolute;left:0;top:0;mix-blend-mode:overlay;opacity:.09;pointer-events:none}
-  #fade{position:absolute;inset:0;background:#000;pointer-events:none}
+    background:radial-gradient(ellipse 95% 75% at 50% 40%,transparent 55%,rgba(2,4,10,.55) 100%)}
+  #grain{position:absolute;left:0;top:0;mix-blend-mode:overlay;opacity:.06;pointer-events:none}
+  #fade{position:absolute;inset:0;background:#03060D;pointer-events:none}
 
   /* ---------- TIPOGRAFIA ---------- */
-  .layer{position:absolute;left:0;width:1080px;text-align:center}
-  .w{display:inline-block;will-change:transform,filter,opacity}
-  .gold{background:linear-gradient(100deg,#D9B26A 0%,#EBCB86 22%,#F5DEA6 38%,#FFF7E2 50%,#F5DEA6 62%,#EBCB86 78%,#D9B26A 100%);
+  .layer{position:absolute;left:0;width:1080px;text-align:center;visibility:hidden}
+  .w{display:inline-block}
+  .gold{background:linear-gradient(100deg,#E9AE3C 0%,#F6CB62 22%,#FFE2A0 40%,#FFF8E6 50%,#FFE2A0 60%,#F6CB62 78%,#E9AE3C 100%);
     background-size:260% 100%;background-position:100% 50%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none!important}
-  .serif{font-family:'Cormorant Garamond',serif}
-  .play{font-family:'Playfair Display',serif}
-  .sans{font-family:'Montserrat',sans-serif}
-  .shadow{text-shadow:0 4px 30px rgba(0,0,0,.85),0 1px 3px rgba(0,0,0,.9)}
+  .shadow{text-shadow:0 4px 28px rgba(0,0,0,.75),0 1px 3px rgba(0,0,0,.8)}
 
-  #title{top:1095px}
-  #titleName{white-space:nowrap;font-family:'Cormorant Garamond',serif;font-weight:600;font-size:104px;letter-spacing:.035em;color:#F4F1EA;line-height:1}
-  #titleRule{width:0;height:2px;margin:34px auto 26px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
-  #titleDates{font-family:'Montserrat';font-weight:400;font-size:44px;letter-spacing:.42em;padding-left:.42em}
+  /* S1 */
+  #s1{top:1040px}
+  #s1k{color:#F2C14E;font-family:'Montserrat';font-weight:600;font-size:30px;letter-spacing:.42em;padding-left:.42em}
+  #s1name{font-family:'Playfair Display';font-weight:700;font-size:104px;line-height:1.02;letter-spacing:.01em;color:#FFFFFF;white-space:nowrap;margin-top:18px}
+  #s1rule{width:0;height:3px;margin:30px auto 24px;background:linear-gradient(90deg,transparent,#F2C14E,transparent)}
+  #s1dates{font-family:'Montserrat';font-weight:500;font-size:42px;letter-spacing:.34em;padding-left:.34em;color:#E9EEF8}
 
-  /* scena 2 */
-  #bh{top:1010px}
-  #bhName{font-family:'Montserrat';font-weight:600;font-size:46px;letter-spacing:.34em;padding-left:.34em}
-  #bhSince{font-family:'Montserrat';font-weight:400;font-size:26px;letter-spacing:.5em;padding-left:.5em;color:#cfcac0;margin-top:14px}
-  #stats{top:1128px;display:flex;justify-content:center;gap:120px;text-align:left}
-  .stat .num{font-family:'Playfair Display';font-weight:700;line-height:1}
-  .stat .lbl{font-family:'Montserrat';font-weight:500;font-size:22px;letter-spacing:.18em;color:#bdb7ab;margin-top:10px;text-transform:uppercase}
-  #statBRK .num{font-size:96px}
-  #statSPX .num{font-size:96px;color:#8d8a85}
-  #srcNote{top:1452px;font-family:'Montserrat';font-weight:400;font-size:21px;letter-spacing:.06em;color:#8f8a80}
-  #impact{top:1480px;font-family:'Cormorant Garamond';font-style:italic;font-weight:500;font-size:64px;line-height:1.12;color:#F4F1EA}
-  #dollar{position:absolute;left:820px;top:150px;font-family:'Playfair Display';font-weight:700;font-size:250px;
-    color:transparent;-webkit-text-stroke:2px rgba(212,175,106,.55);text-shadow:0 0 40px rgba(212,175,106,.25)}
+  /* CARD (S2) */
+  .card{position:absolute;left:70px;width:940px;top:985px;padding:44px 50px 46px;border-radius:34px;text-align:left;visibility:hidden;
+    background:linear-gradient(160deg,rgba(28,46,92,.62),rgba(10,18,40,.72));
+    border:1.5px solid rgba(242,193,78,.38);
+    box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+  .card .bar{position:absolute;left:50px;top:0;height:4px;width:0;border-radius:2px;background:linear-gradient(90deg,#F2C14E,#FFE3A3)}
+  .card .k{font-family:'Montserrat';font-weight:600;font-size:29px;letter-spacing:.16em;color:#F2C14E;text-transform:uppercase}
+  .card .bigrow{display:flex;align-items:flex-start;margin-top:18px;line-height:.9}
+  .card .cur{font-family:'Playfair Display';font-weight:700;font-size:96px;margin-top:16px;margin-right:6px}
+  .card .num{font-family:'Playfair Display';font-weight:700;font-size:200px;letter-spacing:-.01em}
+  .card .u{font-family:'Montserrat';font-weight:600;font-size:34px;letter-spacing:.12em;color:#FFFFFF;margin-top:20px;text-transform:uppercase}
+  .card .t{font-family:'Montserrat';font-weight:400;font-size:36px;line-height:1.35;color:#E6EBF5;margin-top:22px}
+  .card .t b{font-weight:600;color:#FFE3A3}
+  .card .src{font-family:'Montserrat';font-weight:400;font-size:22px;letter-spacing:.04em;color:#9AA6BF;margin-top:20px}
+  .vs{display:flex;gap:60px;margin-top:20px;align-items:flex-end}
+  .vs .n1{font-family:'Playfair Display';font-weight:700;font-size:150px;line-height:.9}
+  .vs .n2{font-family:'Playfair Display';font-weight:700;font-size:96px;line-height:.9;color:#AEB7C9}
+  .vs .l{font-family:'Montserrat';font-weight:600;font-size:26px;letter-spacing:.14em;color:#DDE3EE;margin-top:12px}
+  .chartSpace{height:175px}
 
-  /* scena 3 */
-  .quote{top:1010px}
-  .qmark{font-family:'Playfair Display';font-weight:700;font-size:200px;line-height:.6;height:90px}
-  .qtext{font-family:'Cormorant Garamond';font-style:italic;font-weight:500;font-size:96px;line-height:1.08;color:#F6F2EA}
-  .qattr{font-family:'Montserrat';font-weight:500;font-size:30px;letter-spacing:.32em;padding-left:.32em;color:#E8E2D4;margin-top:40px}
-  .qsrc{font-family:'Montserrat';font-weight:400;font-size:23px;letter-spacing:.14em;color:#9c968b;margin-top:12px}
+  /* QUOTES */
+  .quote{top:1000px}
+  .qmark{font-family:'Playfair Display';font-weight:700;font-size:190px;line-height:.6;height:80px}
+  .qtext{font-family:'Cormorant Garamond';font-style:italic;font-weight:600;font-size:94px;line-height:1.06;color:#FFFFFF;padding:0 50px}
+  .qattr{font-family:'Montserrat';font-weight:600;font-size:30px;letter-spacing:.3em;padding-left:.3em;color:#F2C14E;margin-top:38px}
+  .qsrc{font-family:'Montserrat';font-weight:400;font-size:24px;letter-spacing:.06em;color:#AEB7C9;margin-top:12px}
 
-  /* scena 4 */
-  #timeTxt{top:930px;left:84px;width:620px;text-align:left;font-family:'Cormorant Garamond';font-style:italic;font-weight:500;font-size:78px;line-height:1.08;color:#F6F2EA}
-  #ciNote{top:1528px;font-family:'Montserrat';font-weight:400;font-size:22px;letter-spacing:.12em;color:#9c968b}
+  /* S4 */
+  #s4k{top:930px;left:84px;width:700px;text-align:left;color:#F2C14E;font-family:'Montserrat';font-weight:600;font-size:30px;letter-spacing:.22em}
+  #s4t{top:985px;left:84px;width:640px;text-align:left;font-family:'Cormorant Garamond';font-style:italic;font-weight:600;font-size:82px;line-height:1.04;color:#FFFFFF}
+  #ciNote{top:1532px;font-family:'Montserrat';font-weight:400;font-size:23px;letter-spacing:.08em;color:#AEB7C9}
 
-  /* scena 5 */
-  #credit{top:1452px;font-family:'Montserrat';font-weight:400;font-size:19px;letter-spacing:.08em;color:#8a857c}
-  #thanks{top:985px;font-family:'Playfair Display';font-style:italic;font-weight:500;font-size:80px;line-height:1.18;color:#FBF6EC}
-  #thanksSub{top:1318px;font-family:'Montserrat';font-weight:400;font-size:34px;line-height:1.6;letter-spacing:.05em;color:#E9E3D6}
+  /* S5 */
+  #thanks{top:985px;font-family:'Playfair Display';font-style:italic;font-weight:600;font-size:86px;line-height:1.14;color:#FFFFFF}
+  #thanksSub{top:1330px;font-family:'Montserrat';font-weight:500;font-size:36px;line-height:1.5;letter-spacing:.02em;color:#E6EBF5}
+  #credit{top:1452px;font-family:'Montserrat';font-weight:400;font-size:20px;letter-spacing:.06em;color:#8D98B0}
 </style>
 </head>
 <body>
 <div id="stage">
+  <canvas id="rays" width="1080" height="1920" class="abs"></canvas>
   <div id="backGlow"></div>
   <canvas id="fxBack" width="1080" height="1920" class="abs"></canvas>
-  <div id="dollar">$</div>
-  <div id="photoWrap">
-    <div id="photo"></div>
-    <div id="shade"></div>
-    <div id="warm"></div>
-    <div id="photoEdge"></div>
-  </div>
+  <div id="photo"></div>
+  <div id="shade"></div>
   <div id="beam"></div>
-  <div id="darkness"></div>
   <div id="vignette"></div>
-  <canvas id="fx" width="1080" height="1920"></canvas>
+  <canvas id="fx" width="1080" height="1920" class="abs"></canvas>
 
-  <!-- SCENA 1 -->
-  <div id="title" class="layer shadow">
-    <div id="titleName"></div>
-    <div id="titleRule"></div>
-    <div id="titleDates" class="gold">1930 – 2026</div>
+  <!-- S1 -->
+  <div id="s1" class="layer shadow">
+    <div id="s1k">L’ORACOLO DI OMAHA</div>
+    <div id="s1name"></div>
+    <div id="s1rule"></div>
+    <div id="s1dates">1930 – 2026</div>
   </div>
 
-  <!-- SCENA 2 -->
-  <div id="bh" class="layer shadow">
-    <div id="bhName" class="gold">BERKSHIRE HATHAWAY</div>
-    <div id="bhSince">DAL 1965</div>
+  <!-- S2: CARD -->
+  <div class="card" id="cA"><div class="bar"></div>
+    <div class="k">Uno degli uomini più ricchi al mondo</div>
+    <div class="bigrow"><span class="cur gold">$</span><span class="num gold" id="nA">0</span></div>
+    <div class="u">miliardi di dollari</div>
+    <div class="t">Costruiti con un solo metodo: <b>investire nel valore</b> e aspettare.</div>
+    <div class="src">Patrimonio stimato · Forbes / Bloomberg, dicembre 2026</div>
   </div>
-  <div id="stats" class="layer shadow">
-    <div class="stat" id="statBRK"><div class="num gold"><span id="nBRK">0,0</span>%</div><div class="lbl">Berkshire · media annua</div></div>
-    <div class="stat" id="statSPX"><div class="num"><span id="nSPX">0,0</span>%</div><div class="lbl">S&amp;P 500 · media annua</div></div>
+  <div class="card" id="cB"><div class="bar"></div>
+    <div class="k">Berkshire Hathaway</div>
+    <div class="bigrow"><span class="cur gold">$</span><span class="num gold" id="nB">0</span><span class="cur gold" style="margin-left:8px">+</span></div>
+    <div class="u">miliardi di valore in Borsa</div>
+    <div class="t">Nel 1965 era una <b>fabbrica tessile</b> in difficoltà.</div>
+    <div class="src">Prima società USA non tecnologica oltre i 1.000 miliardi (2024)</div>
   </div>
-  <div id="srcNote" class="layer">1965–2024 · Fonte: lettera agli azionisti Berkshire 2024</div>
-  <div id="impact" class="layer shadow"></div>
+  <div class="card" id="cC"><div class="bar"></div>
+    <div class="k">60 anni di risultati</div>
+    <div class="vs">
+      <div><div class="n1 gold"><span id="nC1">0,0</span>%</div><div class="l">BERKSHIRE</div></div>
+      <div><div class="n2"><span id="nC2">0,0</span>%</div><div class="l" style="color:#AEB7C9">S&amp;P 500</div></div>
+    </div>
+    <div class="chartSpace"></div>
+    <div class="src">Rendimento medio annuo 1965–2024 · Lettera agli azionisti 2024</div>
+  </div>
+  <div class="card" id="cD"><div class="bar"></div>
+    <div class="k">Oltre la finanza</div>
+    <div class="bigrow"><span class="cur gold">$</span><span class="num gold" id="nD">0</span><span class="cur gold" style="margin-left:8px">+</span></div>
+    <div class="u">miliardi donati in beneficenza</div>
+    <div class="t">E il <b>99% della sua ricchezza</b> promesso alla filantropia.</div>
+    <div class="src">Donazioni dal 2006 · Giving Pledge, 2010</div>
+  </div>
 
-  <!-- SCENA 3 -->
+  <canvas id="fxTop" width="1080" height="1920" class="abs"></canvas>
+
+  <!-- S3: CITAZIONI -->
   <div id="q1" class="layer quote shadow">
     <div class="qmark gold">“</div>
     <div class="qtext" id="q1text"></div>
-    <div class="qattr" id="q1attr">— WARREN BUFFETT</div>
-    <div class="qsrc" id="q1src">Lettera agli azionisti, 2008</div>
+    <div class="qattr">— WARREN BUFFETT</div>
+    <div class="qsrc">Lettera agli azionisti, 2008</div>
   </div>
   <div id="q2" class="layer quote shadow">
     <div class="qmark gold">“</div>
     <div class="qtext" id="q2text"></div>
-    <div class="qattr" id="q2attr">— WARREN BUFFETT</div>
-    <div class="qsrc" id="q2src">Lettera agli azionisti, 1988</div>
+    <div class="qattr">— WARREN BUFFETT</div>
+    <div class="qsrc">Lettera agli azionisti, 1988</div>
   </div>
 
-  <!-- SCENA 4 -->
-  <div id="timeTxt" class="layer shadow"></div>
+  <!-- S4 -->
+  <div id="s4k" class="layer">PRIMA AZIONE? A 11 ANNI.</div>
+  <div id="s4t" class="layer shadow"></div>
   <div id="ciNote" class="layer">Interesse composto · esempio al 10% annuo</div>
 
-  <!-- SCENA 5 -->
+  <!-- S5 -->
   <div id="thanks" class="layer shadow"></div>
   <div id="thanksSub" class="layer shadow"></div>
-
   <div id="credit" class="layer">Foto: Mark Hirschey (2005) · CC BY-SA 2.0 · elaborata</div>
+
+  <div id="flash"></div>
   <canvas id="grain" width="540" height="960" style="width:1080px;height:1920px"></canvas>
   <div id="fade"></div>
 </div>
 
 <script>
 /* ======================= UTILITÀ ======================= */
-const $ = id => document.getElementById(id);
-const clamp = (x,a=0,b=1)=>Math.min(b,Math.max(a,x));
-const P = (t,a,b)=>clamp((t-a)/(b-a));                 // progress
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const P=(t,a,b)=>clamp((t-a)/(b-a));
 const lerp=(a,b,k)=>a+(b-a)*k;
 const eOutC=k=>1-Math.pow(1-k,3);
 const eInOutC=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
 const eOutExpo=k=>k>=1?1:1-Math.pow(2,-10*k);
 const eInOutS=k=>-(Math.cos(Math.PI*k)-1)/2;
-const eOutBack=k=>{const c1=1.4,c3=c1+1;return 1+c3*Math.pow(k-1,3)+c1*Math.pow(k-1,2)};
+const eOutBack=k=>{const c1=1.5,c3=c1+1;return 1+c3*Math.pow(k-1,3)+c1*Math.pow(k-1,2)};
 function rnd(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+const fmtIT=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 
-/* parole/lettere animabili: markup "parola|g" = parola dorata, "\n" = a capo */
-function build(el, text, mode='word'){
-  el.innerHTML='';
-  const units=[];
-  text.split('\n').forEach((line,li)=>{
-    const row=document.createElement('div');
-    const words=line.split(' ');
+function build(el,text,mode='word'){
+  el.innerHTML=''; const units=[];
+  text.split('\n').forEach(line=>{
+    const row=document.createElement('div'); const words=line.split(' ');
     words.forEach((w,wi)=>{
       let gold=false; if(w.endsWith('|g')){gold=true;w=w.slice(0,-2)}
-      const wspan=document.createElement('span');
-      wspan.className='w'+(gold?' gold':'');
       if(mode==='char'){
-        wspan.style.display='inline-block';
-        [...w].forEach(ch=>{const c=document.createElement('span');c.className='w'+(gold?' gold':'');c.textContent=ch;wspan.appendChild(c);units.push({el:c,gold})});
-        wspan.className='';
-      }else{ wspan.textContent=w; units.push({el:wspan,gold}); }
-      row.appendChild(wspan);
+        const ws=document.createElement('span'); ws.style.display='inline-block';
+        [...w].forEach(ch=>{const c=document.createElement('span');c.className='w'+(gold?' gold':'');c.textContent=ch;ws.appendChild(c);units.push({el:c,gold})});
+        row.appendChild(ws);
+      }else{const s=document.createElement('span');s.className='w'+(gold?' gold':'');s.textContent=w;row.appendChild(s);units.push({el:s,gold})}
       if(wi<words.length-1) row.appendChild(document.createTextNode(' '));
     });
     el.appendChild(row);
   });
   return units;
 }
-/* reveal: blur + salita + fade, con stagger */
-function reveal(units,t,t0,stagger,dur,{dy=28,blur=14,scale=0}={}){
+function reveal(units,t,t0,stagger,dur,{dy=30,blur=12,scale=0}={}){
   units.forEach((u,i)=>{
-    const k=P(t,t0+i*stagger,t0+i*stagger+dur);
-    const e=eOutC(k);
-    u.el.style.opacity=e;
-    u.el.style.transform=`translateY(${(1-e)*dy}px) scale(${1+scale*(1-e)})`;
-    u.el.style.filter=`blur(${(1-e)*blur}px)`;
+    const k=eOutC(P(t,t0+i*stagger,t0+i*stagger+dur));
+    u.el.style.opacity=k; u.el.style.transform=`translateY(${(1-k)*dy}px) scale(${1+scale*(1-k)})`;
+    u.el.style.filter=k<1?`blur(${(1-k)*blur}px)`:'none';
   });
 }
-function goldShimmer(units,t,t0){ // riflesso che attraversa le parole dorate
-  units.forEach(u=>{ if(u.gold){ const k=eInOutS(P(t,t0,t0+1.4)); u.el.style.backgroundPosition=`${lerp(100,0,k)}% 50%`; }});
+function shimmer(units,t,t0){units.forEach(u=>{if(u.gold)u.el.style.backgroundPosition=`${lerp(100,0,eInOutS(P(t,t0,t0+1.2)))}% 50%`})}
+const vis=(el,v)=>{el.style.visibility=v?'visible':'hidden'};
+function inOut(el,t,a,b,{dy=60,blur=16,sc=.04,outDur=.35}={}){
+  const ki=eOutExpo(P(t,a,a+.6)), ko=eInOutC(P(t,b-outDur,b));
+  vis(el,t>=a&&t<=b);
+  el.style.opacity=ki*(1-ko);
+  el.style.transform=`translateY(${(1-ki)*dy - ko*50}px) scale(${1-sc*(1-ki)+ko*.03})`;
+  el.style.filter=(ki<1||ko>0)?`blur(${(1-ki)*blur+ko*blur}px)`:'none';
+  return {ki,ko};
 }
-function layerOut(el,t,a,b,{dy=-20,blur=12}={}){
-  const k=eInOutC(P(t,a,b));
-  el.style.opacity=1-k; el.style.transform=`translateY(${dy*k}px)`; el.style.filter=k>0?`blur(${blur*k}px)`:'none';
-}
-const show=(el,v)=>{el.style.visibility=v?'visible':'hidden'};
 
-/* ======================= TIMELINE (secondi) =======================
-  S1 0.0–3.2  apertura   | S2 3.2–7.0 impatto | S3 7.0–12.0 filosofia
-  S4 12.0–16.0 eredità   | S5 16.0–19.8 finale
-==================================================================== */
-const T={ END:19.8 };
+/* ======================= TIMELINE (s) =======================
+   S1 0.0–3.6 apertura | A 3.6–7.2 patrimonio | B 7.2–10.2 Berkshire
+   C 10.2–13.8 rendimenti | D 13.8–16.8 beneficenza
+   Q1 16.8–20.4 | Q2 20.4–24.0 | S4 24.0–28.2 tempo | S5 28.2–32.4 finale
+   (100 BPM: 1 battito = 0,6 s; ogni cambio scena cade su un battito)
+============================================================== */
+const END=32.4;
+const CUTS=[3.6,7.2,10.2,13.8,16.8,20.4,24.0,28.2];
 
 const U={
-  name: build($('titleName'),'WARREN BUFFETT','char'),
-  impact: build($('impact'),'Ha trasformato il modo\ndi pensare agli investimenti.'),
-  q1: build($('q1text'),'Price|g is what you pay.\nValue|g is what you get.'),
-  q2: build($('q2text'),'Our favorite\nholding period\nis forever.|g'),
-  time: build($('timeTxt'),'Il tempo|g è il più\ngrande alleato\ndi chi investe.'),
-  thanks: build($('thanks'),'Grazie per tutto\nquello che ci hai\ninsegnato.','char'),
-  sub: build($('thanksSub'),'Continua a insegnare lassù\nla potenza dell’interesse|g composto.|g'),
+  name:build($('s1name'),'WARREN BUFFETT','char'),
+  q1:build($('q1text'),'Il prezzo|g è quello\nche paghi.\nIl valore|g è quello\nche ottieni.'),
+  q2:build($('q2text'),'Il nostro periodo\ndi possesso preferito?\nPer sempre.|g'),
+  s4:build($('s4t'),'Il tempo|g è il più\ngrande alleato\ndi chi investe.'),
+  thanks:build($('thanks'),'Grazie per tutto\nquello che ci hai\ninsegnato.','char'),
+  sub:build($('thanksSub'),'Continua a insegnare lassù\nla potenza dell’interesse|g composto.|g'),
 };
 
-/* ======================= PARTICELLE / GRANA ======================= */
-const fx=$('fx'), gF=fx.getContext('2d'), gB=$('fxBack').getContext('2d'); let g=gF;
+/* ======================= CANVAS ======================= */
+const gT=$('fxTop').getContext('2d'), gF=$('fx').getContext('2d'), gB=$('fxBack').getContext('2d'), gR=$('rays').getContext('2d'); let g=gF;
 const R=rnd(1930);
-const dust=[...Array(90)].map(()=>({x:R()*1080,y:R()*1920,r:1+R()*3.2,sp:8+R()*26,ph:R()*6.28,fr:.4+R()*1.4,dx:(R()-.5)*14,blur:R()<.18}));
-const grain=$('grain'), gg=grain.getContext('2d');
+const dust=[...Array(110)].map(()=>({x:R()*1080,y:R()*1920,r:1+R()*3.4,sp:14+R()*40,ph:R()*6.28,fr:.5+R()*1.6,dx:(R()-.5)*18,big:R()<.2}));
+const grain=$('grain'),gg=grain.getContext('2d');
 const grainFrames=[...Array(6)].map((_,i)=>{const im=gg.createImageData(540,960);const r=rnd(77+i);for(let p=0;p<im.data.length;p+=4){const v=r()*255;im.data[p]=im.data[p+1]=im.data[p+2]=v;im.data[p+3]=255}return im});
 
+function drawRays(t,amt){ // raggi di luce rotanti dietro la testa
+  gR.clearRect(0,0,1080,1920); if(amt<=0) return;
+  const cx=600,cy=420; gR.save(); gR.translate(cx,cy); gR.rotate(t*.06); gR.globalCompositeOperation='lighter';
+  for(let i=0;i<14;i++){
+    const a=i/14*Math.PI*2, w=.07+.04*Math.sin(i*2.3);
+    const grd=gR.createRadialGradient(0,0,80,0,0,1500);
+    const al=(.05+.035*Math.sin(t*.8+i))*amt;
+    grd.addColorStop(0,`rgba(255,214,140,${al})`); grd.addColorStop(1,'rgba(255,214,140,0)');
+    gR.fillStyle=grd; gR.beginPath(); gR.moveTo(0,0); gR.arc(0,0,1500,a-w,a+w); gR.closePath(); gR.fill();
+  }
+  gR.restore();
+}
 function drawDust(t,amount){
   g.save(); g.globalCompositeOperation='lighter';
   dust.forEach((d,i)=>{
     if(i/dust.length>amount) return;
-    const y=((d.y - t*d.sp)%1920+1920)%1920, x=d.x+Math.sin(t*.5+d.ph)*d.dx;
+    const y=((d.y-t*d.sp)%1920+1920)%1920, x=d.x+Math.sin(t*.6+d.ph)*d.dx;
     const tw=.35+.65*Math.pow(Math.sin(t*d.fr+d.ph)*.5+.5,2);
-    const rr=d.blur? d.r*5 : d.r*1.6;
+    const rr=d.big?d.r*5:d.r*1.7, a=(d.big?.12:.6)*tw;
     const grd=g.createRadialGradient(x,y,0,x,y,rr*3);
-    const a=(d.blur?.10:.5)*tw;
-    grd.addColorStop(0,`rgba(255,226,160,${a})`); grd.addColorStop(.35,`rgba(212,175,106,${a*.45})`); grd.addColorStop(1,'rgba(212,175,106,0)');
+    grd.addColorStop(0,`rgba(255,232,170,${a})`); grd.addColorStop(.35,`rgba(242,193,78,${a*.45})`); grd.addColorStop(1,'rgba(242,193,78,0)');
     g.fillStyle=grd; g.beginPath(); g.arc(x,y,rr*3,0,7); g.fill();
   });
   g.restore();
 }
-
-/* --- Grafico S2: Berkshire vs S&P 500 (scala logaritmica, tasso medio costante) --- */
-function drawCompare(t,alpha){
+/* Card C: Berkshire vs S&P 500, scala logaritmica, tasso medio costante */
+function drawCompare(t,alpha,top){
   if(alpha<=0) return;
-  const x0=120,x1=960,yb=1420,yt=1262;
+  const x0=130,x1=950,yb=top+138,yt=top+8;
   const lnB=Math.log(1.199)*59, lnS=Math.log(1.104)*59;
-  const k=eInOutC(P(t,3.75,5.35));
+  const k=eInOutC(P(t,10.6,12.0));
   g.save(); g.globalAlpha=alpha;
-  // griglia
-  g.strokeStyle='rgba(255,255,255,.08)'; g.lineWidth=1;
-  for(let i=0;i<=3;i++){const y=lerp(yb,yt,i/3); g.beginPath(); g.moveTo(x0,y); g.lineTo(lerp(x0,x1,eOutC(P(t,3.5,4.3))),y); g.stroke();}
-  g.fillStyle='rgba(220,214,200,.75)'; g.font='500 21px Montserrat'; g.textAlign='left'; g.fillText('1965',x0,yb+30); g.textAlign='right'; g.fillText('2024',x1,yb+30);
-  const line=(lnMax,col,w,glow)=>{
-    g.beginPath();
-    const n=120; for(let i=0;i<=n*k;i++){const f=i/n;const x=lerp(x0,x1,f),y=lerp(yb,yt,(lnMax*f)/lnB);i?g.lineTo(x,y):g.moveTo(x,y)}
-    g.strokeStyle=col; g.lineWidth=w; g.lineCap='round'; g.shadowColor=glow; g.shadowBlur=glow?22:0; g.stroke();
-    if(k>0&&k<1){const x=lerp(x0,x1,k),y=lerp(yb,yt,(lnMax*k)/lnB); g.shadowBlur=30; g.fillStyle=col; g.beginPath(); g.arc(x,y,w*1.6,0,7); g.fill();}
+  g.strokeStyle='rgba(255,255,255,.10)'; g.lineWidth=1;
+  for(let i=0;i<=2;i++){const y=lerp(yb,yt,i/2); g.beginPath(); g.moveTo(x0,y); g.lineTo(x1,y); g.stroke();}
+  g.fillStyle='rgba(220,228,240,.8)'; g.font='600 22px Montserrat'; g.textAlign='left'; g.fillText('1965',x0,yb+30); g.textAlign='right'; g.fillText('2024',x1,yb+30);
+  const line=(ln,col,w,glow)=>{
+    g.beginPath(); const n=120;
+    for(let i=0;i<=n*k;i++){const f=i/n;const x=lerp(x0,x1,f),y=lerp(yb,yt,(ln*f)/lnB);i?g.lineTo(x,y):g.moveTo(x,y)}
+    g.strokeStyle=col; g.lineWidth=w; g.lineCap='round'; g.shadowColor=glow||'transparent'; g.shadowBlur=glow?20:0; g.stroke();
+    if(k>0&&k<1){const x=lerp(x0,x1,k),y=lerp(yb,yt,(ln*k)/lnB); g.shadowBlur=26; g.fillStyle=col; g.beginPath(); g.arc(x,y,w*1.7,0,7); g.fill();}
   };
-  line(lnS,'rgba(170,166,158,.9)',3,null);
-  line(lnB,'#E2BF78',5,'rgba(230,190,110,.9)');
+  line(lnS,'rgba(174,183,201,.95)',4,null);
+  line(lnB,'#F6CB62',6,'rgba(246,203,98,.95)');
   g.restore();
 }
-
-/* --- Grafico S4: curva dell'interesse composto (scala lineare) --- */
-const CI={x0:96,x1:1000,yb:1480,yt:240,yrs:40,r:.10};
-function ciPt(yr){const v=Math.pow(1+CI.r,yr),vmax=Math.pow(1+CI.r,CI.yrs);return [lerp(CI.x0,CI.x1,yr/CI.yrs), CI.yb-(v-1)/(vmax-1)*(CI.yb-CI.yt)]}
+/* S4: curva dell'interesse composto (scala lineare), disegnata DIETRO al soggetto */
+const CI={x0:96,x1:1000,yb:1480,yt:250,yrs:40,r:.10};
+function ciPt(yr){const v=Math.pow(1+CI.r,yr),vm=Math.pow(1+CI.r,CI.yrs);return[lerp(CI.x0,CI.x1,yr/CI.yrs),CI.yb-(v-1)/(vm-1)*(CI.yb-CI.yt)]}
+const CI_T0=24.5, CI_T1=27.0;
 function drawCompound(t,alpha){
   if(alpha<=0) return;
-  const t0=12.3,t1=14.8, k=P(t,t0,t1); // lineare: si vede l'accelerazione vera
-  const yrNow=k*CI.yrs;
+  const k=P(t,CI_T0,CI_T1), yrNow=k*CI.yrs;
   g.save(); g.globalAlpha=alpha;
-  // griglia
-  const gk=eOutC(P(t,12.0,12.8));
-  g.strokeStyle='rgba(255,255,255,.07)'; g.lineWidth=1;
+  const gk=eOutC(P(t,24.0,24.8));
+  g.strokeStyle='rgba(255,255,255,.08)'; g.lineWidth=1;
   for(let i=0;i<=4;i++){const x=lerp(CI.x0,CI.x1,i/4); g.beginPath(); g.moveTo(x,CI.yb); g.lineTo(x,lerp(CI.yb,CI.yt,gk)); g.stroke();}
-  g.strokeStyle='rgba(212,175,106,.5)'; g.lineWidth=1.5; g.beginPath(); g.moveTo(CI.x0,CI.yb); g.lineTo(lerp(CI.x0,CI.x1,gk),CI.yb); g.stroke();
-  // area
+  g.strokeStyle='rgba(242,193,78,.6)'; g.lineWidth=2; g.beginPath(); g.moveTo(CI.x0,CI.yb); g.lineTo(lerp(CI.x0,CI.x1,gk),CI.yb); g.stroke();
   if(yrNow>0){
-    g.beginPath(); g.moveTo(CI.x0,CI.yb);
-    for(let y=0;y<=yrNow;y+=.2){const [x,yy]=ciPt(y); g.lineTo(x,yy)}
-    const [hx,hy]=ciPt(yrNow); g.lineTo(hx,hy); g.lineTo(hx,CI.yb); g.closePath();
-    const grd=g.createLinearGradient(0,CI.yt,0,CI.yb); grd.addColorStop(0,'rgba(212,175,106,.30)'); grd.addColorStop(1,'rgba(212,175,106,0)');
-    g.fillStyle=grd; g.fill();
-    // linea
-    g.beginPath(); for(let y=0;y<=yrNow;y+=.2){const [x,yy]=ciPt(y); y?g.lineTo(x,yy):g.moveTo(x,yy)} g.lineTo(hx,hy);
-    g.strokeStyle='#EBCB86'; g.lineWidth=6; g.lineCap='round'; g.lineJoin='round'; g.shadowColor='rgba(240,200,120,.95)'; g.shadowBlur=26; g.stroke();
-    g.shadowBlur=0; g.strokeStyle='rgba(255,246,220,.9)'; g.lineWidth=2; g.stroke();
-    // testa luminosa
-    if(k<1.05){ const pulse=1; const grd2=g.createRadialGradient(hx,hy,0,hx,hy,60); grd2.addColorStop(0,'rgba(255,245,215,.95)'); grd2.addColorStop(.2,'rgba(240,200,120,.6)'); grd2.addColorStop(1,'rgba(240,200,120,0)'); g.fillStyle=grd2; g.beginPath(); g.arc(hx,hy,60*pulse,0,7); g.fill(); }
+    const [hx,hy]=ciPt(yrNow);
+    g.beginPath(); g.moveTo(CI.x0,CI.yb); for(let y=0;y<=yrNow;y+=.2){const[x,yy]=ciPt(y);g.lineTo(x,yy)} g.lineTo(hx,hy); g.lineTo(hx,CI.yb); g.closePath();
+    const grd=g.createLinearGradient(0,CI.yt,0,CI.yb); grd.addColorStop(0,'rgba(242,193,78,.35)'); grd.addColorStop(1,'rgba(242,193,78,0)'); g.fillStyle=grd; g.fill();
+    g.beginPath(); for(let y=0;y<=yrNow;y+=.2){const[x,yy]=ciPt(y); y?g.lineTo(x,yy):g.moveTo(x,yy)} g.lineTo(hx,hy);
+    g.strokeStyle='#F6CB62'; g.lineWidth=7; g.lineCap='round'; g.lineJoin='round'; g.shadowColor='rgba(255,210,110,1)'; g.shadowBlur=28; g.stroke();
+    g.shadowBlur=0; g.strokeStyle='rgba(255,248,225,.95)'; g.lineWidth=2.5; g.stroke();
+    if(k<1.05){const g2=g.createRadialGradient(hx,hy,0,hx,hy,70); g2.addColorStop(0,'rgba(255,248,225,1)'); g2.addColorStop(.2,'rgba(246,203,98,.7)'); g2.addColorStop(1,'rgba(246,203,98,0)'); g.fillStyle=g2; g.beginPath(); g.arc(hx,hy,70,0,7); g.fill();}
   }
-  // marker anni
+  g.restore();
+}
+function drawCompoundLabels(t,alpha){
+  if(alpha<=0) return;
+  g.save();
   [[10,'×2,6'],[20,'×6,7'],[30,'×17,4'],[40,'×45,3']].forEach(([yr,lab],i)=>{
-    const tm=t0+(yr/CI.yrs)*(t1-t0); const m=eOutBack(P(t,tm,tm+.45));
-    if(m<=0) return;
+    const tm=CI_T0+(yr/CI.yrs)*(CI_T1-CI_T0), m=eOutBack(P(t,tm,tm+.45)); if(m<=0) return;
     const [x,y]=ciPt(yr);
     g.globalAlpha=alpha*clamp(m);
-    g.fillStyle='#F6E2AE'; g.beginPath(); g.arc(x,y,7*m,0,7); g.fill();
-    g.strokeStyle='rgba(246,226,174,.5)'; g.lineWidth=2; g.beginPath(); g.arc(x,y,16*m,0,7); g.stroke();
-    g.font='600 22px Montserrat'; g.textAlign='center'; g.fillStyle='rgba(230,224,210,.85)';
-    g.fillText(`${yr} ANNI`,x,CI.yb+34);
-    g.font='700 '+(i===3?48:36)+'px "Playfair Display"'; g.fillStyle='#F0D594';
-    g.shadowColor='rgba(0,0,0,.9)'; g.shadowBlur=14;
-    const lx= i===3? x-64 : x-6, ly= i===3? y+20 : y-26;
-    g.textAlign= i===3?'right':'center'; g.fillText(lab,lx,ly); g.shadowBlur=0;
+    g.fillStyle='#FFF0C8'; g.beginPath(); g.arc(x,y,8*m,0,7); g.fill();
+    g.strokeStyle='rgba(255,240,200,.55)'; g.lineWidth=2; g.beginPath(); g.arc(x,y,18*m,0,7); g.stroke();
+    g.font='600 23px Montserrat'; g.textAlign='center'; g.fillStyle='rgba(230,235,245,.9)'; g.fillText(`${yr} ANNI`,x,CI.yb+36);
+    g.font='700 '+(i===3?54:40)+'px "Playfair Display"'; g.fillStyle='#FFE3A3'; g.shadowColor='rgba(0,0,0,.9)'; g.shadowBlur=14;
+    g.textAlign='right'; if(i===3) g.fillText(lab,x-40,y+18); else g.fillText(lab,x-18,y-16);
+    g.shadowBlur=0;
   });
   g.restore();
 }
 
-/* ======================= RENDER FRAME ======================= */
+/* ======================= CARD ======================= */
+function card(id,t,a,b,extra){
+  const el=$(id); const {ki,ko}=inOut(el,t,a,b,{dy:90,blur:14,sc:.06});
+  el.querySelector('.bar').style.width=`${eInOutC(P(t,a+.15,a+.9))*240}px`;
+  el.querySelectorAll('.gold').forEach(e=>e.style.backgroundPosition=`${lerp(100,0,eInOutS(P(t,a+.5,a+1.8)))}% 50%`);
+  [...el.children].filter(c=>!c.classList.contains('bar')).forEach((c,i)=>{const k=eOutC(P(t,a+.12+i*.09,a+.62+i*.09)); c.style.opacity=k; c.style.transform=`translateY(${(1-k)*22}px)`});
+  if(extra) extra(ki,ko);
+  return {a:ki*(1-ko),dy:(1-ki)*90-ko*50};
+}
+
+/* ======================= RENDER ======================= */
 function renderAt(t){
-  /* --- FOTO: push-in continuo + movimento di camera --- */
-  const zoom = 1.0 + 0.10*eInOutS(P(t,0,T.END)) + 0.05*(1-eOutC(P(t,0,3.0)));   // zoom-in iniziale + push-in lento
-  let ty = lerp(30,-70,eInOutC(P(t,0.5,4.0)));                                 // la foto sale per lasciare spazio alle grafiche
-  ty = lerp(ty,-40,eInOutC(P(t,15.8,18.0)));
-  const tx = Math.sin(t*.22)*6;
+  let punch=0; CUTS.forEach(c=>{const k=P(t,c-.05,c+.7); if(k>0&&k<1) punch+=Math.sin(Math.PI*k)*(1-k)*.035});
+  const zoom=1.0+0.09*eInOutS(P(t,0,END))+0.12*(1-eOutExpo(P(t,0,1.6)))+punch;
+  const ty=lerp(30,-60,eInOutC(P(t,0.3,3.6)));
+  const tx=Math.sin(t*.25)*7;
   $('photo').style.transform=`translate(${tx}px,${ty}px) scale(${zoom})`;
-  // grade: luce che emerge, leggermente attenuata sotto le citazioni, calda nel finale
-  let bright = lerp(0.05,1.0,eOutC(P(t,0.25,2.6)));
-  bright *= lerp(1,.72, eInOutC(P(t,6.8,7.4))*(1-eInOutC(P(t,11.8,12.4))));
-  bright *= lerp(1,.86, eInOutC(P(t,12.0,12.6))*(1-eInOutC(P(t,15.8,16.6))));
-  bright *= lerp(1,1.10,eInOutC(P(t,16.0,17.6)));
-  const sat = lerp(.82,.95,eInOutC(P(t,16,17.6)));
-  const rim = .30 + .25*eInOutC(P(t,16.0,17.8));
-  $('photo').style.filter=`brightness(${bright*.94}) contrast(1.10) saturate(${sat*.92}) drop-shadow(0 0 18px rgba(255,205,140,${rim*clamp(bright)})) drop-shadow(0 0 3px rgba(255,225,180,${rim*1.2*clamp(bright)}))`;
-  $('backGlow').style.opacity = clamp(bright)*(.75 + .45*eInOutC(P(t,16.0,17.8)));
-  $('warm').style.opacity = .25 + .85*eInOutC(P(t,16.0,17.8));
+  const bright=lerp(.25,1.0,eOutC(P(t,0,1.0))) * lerp(1,.80,eInOutC(P(t,16.6,17.1))*(1-eInOutC(P(t,23.8,24.3)))) * lerp(1,1.08,eInOutC(P(t,28.2,29.5)));
+  const rim=.4+.3*eInOutC(P(t,28.2,29.5));
+  $('photo').style.filter=`brightness(${bright}) contrast(1.06) saturate(1.02) drop-shadow(0 0 20px rgba(255,205,130,${rim})) drop-shadow(0 0 3px rgba(255,228,180,${rim*1.1}))`;
+  $('backGlow').style.opacity=clamp(.7+.15*Math.sin(t*1.3)+.35*eInOutC(P(t,28.2,29.5)));
 
-  // luce che "accende" il volto (S1)
-  const lr = lerp(0,95,eOutC(P(t,0.25,2.8)));
-  $('darkness').style.background=`radial-gradient(ellipse ${lr*1.0}% ${lr*.62}% at 50% 30%, rgba(0,0,0,0) 0%, rgba(0,0,0,${.2*(1-P(t,1,3))}) 45%, rgba(0,0,0,1) 100%)`;
-  $('darkness').style.opacity = 1-eInOutC(P(t,2.6,3.6))*0.9;
-  // fascio di luce dorato che attraversa (S1) e ritorna nel finale
-  const b1=P(t,0.4,2.9), b2=P(t,16.1,18.6);
-  if(b1>0&&b1<1){ $('beam').style.opacity=Math.sin(Math.PI*b1)*.9; $('beam').style.left=`${lerp(-700,1100,eInOutS(b1))}px`; }
-  else if(b2>0&&b2<1){ $('beam').style.opacity=Math.sin(Math.PI*b2)*.7; $('beam').style.left=`${lerp(-700,1100,eInOutS(b2))}px`; }
-  else $('beam').style.opacity=0;
+  let beamK=-1; [0.2,...CUTS].forEach(c=>{const k=P(t,c-.25,c+.75); if(k>0&&k<1) beamK=k});
+  if(beamK>0){$('beam').style.opacity=Math.sin(Math.PI*beamK)*.85; $('beam').style.left=`${lerp(-700,1200,eInOutS(beamK))}px`} else $('beam').style.opacity=0;
+  let fl=0; [3.6,16.8,28.2].forEach(c=>{const k=P(t,c-.08,c+.5); if(k>0&&k<1) fl=Math.max(fl,(1-k)*(1-k)*.55)});
+  fl=Math.max(fl,(1-eOutC(P(t,0,.9)))*.8);
+  $('flash').style.opacity=fl;
 
-  /* --- CANVAS FX --- */
-  gF.clearRect(0,0,1080,1920); gB.clearRect(0,0,1080,1920); g=gF;
-  const dustAmt = .35 + .25*P(t,3,7) + .4*P(t,12,17);
-  drawDust(t, dustAmt*(1-P(t,18.9,19.8)));
-  g=gB;   // grafici DIETRO al soggetto
-  const s2a = eOutC(P(t,3.5,4.0))*(1-eInOutC(P(t,6.55,7.0)));
-  drawCompare(t,s2a);
-  const s4a = eOutC(P(t,12.0,12.4))*(1-eInOutC(P(t,15.8,16.6)));
-  drawCompound(t,s4a);
+  drawRays(t,eOutC(P(t,.2,1.5))*(1-.5*eInOutC(P(t,16.6,17.2))*(1-eInOutC(P(t,23.8,24.4))))+.6*eInOutC(P(t,28.2,29.6)));
+  gT.clearRect(0,0,1080,1920); gF.clearRect(0,0,1080,1920); gB.clearRect(0,0,1080,1920);
+  g=gB; const s4a=eOutC(P(t,24.0,24.4))*(1-eInOutC(P(t,27.9,28.4))); drawCompound(t,s4a);
   g=gF;
+  drawDust(t,.45+.3*P(t,3,8)+.25*P(t,24,30));
 
-  /* --- S1: TITOLO --- */
-  const s1=$('title'); show(s1,t<3.6);
-  U.name.forEach((u,i)=>{ // tracking-in lettera per lettera dal centro
-    const c=(U.name.length-1)/2, d=Math.abs(i-c);
-    const k=eOutExpo(P(t,1.0+d*.035,1.0+d*.035+1.1));
-    u.el.style.opacity=k; u.el.style.filter=`blur(${(1-k)*10}px)`;
-    u.el.style.transform=`translateX(${(i-c)*(1-k)*22}px)`;
-  });
-  $('titleRule').style.width=`${eInOutC(P(t,1.55,2.35))*640}px`;
-  const dk=eOutC(P(t,1.85,2.6)); const dd=$('titleDates');
-  dd.style.opacity=dk; dd.style.letterSpacing=`${lerp(.75,.42,dk)}em`; dd.style.filter=`blur(${(1-dk)*8}px)`;
-  dd.style.backgroundPosition=`${lerp(100,0,eInOutS(P(t,2.0,3.2)))}% 50%`;
-  if(t>=2.9) layerOut(s1,t,2.95,3.45,{dy:-30,blur:14}); else {s1.style.opacity=1;s1.style.transform='none';s1.style.filter='none'}
+  /* --- S1 --- */
+  const s1=$('s1'); vis(s1,t<3.7);
+  const s1k=eOutC(P(t,.35,1.0)); $('s1k').style.opacity=s1k; $('s1k').style.letterSpacing=`${lerp(.8,.42,s1k)}em`;
+  U.name.forEach((u,i)=>{const c=(U.name.length-1)/2,d=Math.abs(i-c);const k=eOutExpo(P(t,.5+d*.03,.5+d*.03+.9));
+    u.el.style.opacity=k;u.el.style.filter=k<1?`blur(${(1-k)*10}px)`:'none';u.el.style.transform=`translateX(${(i-c)*(1-k)*26}px) scale(${lerp(1.3,1,k)})`});
+  $('s1rule').style.width=`${eInOutC(P(t,1.0,1.7))*700}px`;
+  const dk=eOutC(P(t,1.2,1.8)); $('s1dates').style.opacity=dk; $('s1dates').style.transform=`translateY(${(1-dk)*16}px)`;
+  const s1o=eInOutC(P(t,3.3,3.6)); s1.style.opacity=1-s1o; s1.style.transform=`translateY(${-s1o*50}px)`; s1.style.filter=s1o>0?`blur(${s1o*14}px)`:'none';
 
-  /* --- S2: IMPATTO --- */
-  const s2on=t>3.0&&t<7.2;
-  ['bh','stats','srcNote','impact','dollar'].forEach(id=>show($(id),s2on));
-  if(s2on){
-    const bk=eOutC(P(t,3.25,4.0));
-    $('bh').style.opacity=bk; $('bh').style.filter=`blur(${(1-bk)*10}px)`;
-    $('bhName').style.letterSpacing=`${lerp(.6,.34,bk)}em`;
-    $('bhName').style.backgroundPosition=`${lerp(100,0,eInOutS(P(t,3.4,4.8)))}% 50%`;
-    const sk=eOutC(P(t,3.7,4.3));
-    $('stats').style.opacity=sk; $('stats').style.transform=`translateY(${(1-sk)*24}px)`;
-    const ck=eOutC(P(t,3.8,5.3));
-    $('nBRK').textContent=(19.9*ck).toFixed(1).replace('.',',');
-    $('nSPX').textContent=(10.4*ck).toFixed(1).replace('.',',');
-    $('srcNote').style.opacity=eOutC(P(t,4.4,5.0))*.95;
-    reveal(U.impact,t,5.05,.07,.75,{dy:26,blur:12});
-    // il dollaro: appare con rotazione 3D lenta
-    const dk2=eOutC(P(t,3.4,4.4));
-    $('dollar').style.opacity=dk2*.9;
-    $('dollar').style.transform=`perspective(800px) rotateY(${lerp(-70,0,dk2)+Math.sin(t*1.1)*12}deg) translateY(${Math.sin(t*.9)*10}px)`;
-    const out=eInOutC(P(t,6.55,7.0));
-    ['bh','stats','srcNote','impact','dollar'].forEach(id=>{ const e=$(id); if(out>0){ e.style.opacity=(parseFloat(e.style.opacity)||1)*(1-out); e.style.filter=`blur(${out*12}px)`; }});
-  }
+  /* --- S2: CARD --- */
+  card('cA',t,3.6,7.2,()=>{$('nA').textContent=fmtIT(158*eOutExpo(P(t,3.85,5.0)))});
+  card('cB',t,7.2,10.2,()=>{$('nB').textContent=fmtIT(1000*eOutExpo(P(t,7.45,8.6)))});
+  const cc=card('cC',t,10.2,13.8,()=>{const k=eOutExpo(P(t,10.45,11.6)); $('nC1').textContent=(19.9*k).toFixed(1).replace('.',','); $('nC2').textContent=(10.4*k).toFixed(1).replace('.',',')});
+  if(cc.a>0){ const el=$('cC'); const top=el.offsetTop+el.querySelector('.chartSpace').offsetTop-5+cc.dy; g=gT; drawCompare(t,cc.a*eOutC(P(t,10.5,10.9)),top); g=gF; }
+  card('cD',t,13.8,16.8,()=>{$('nD').textContent=fmtIT(60*eOutExpo(P(t,14.05,15.0)))});
 
   /* --- S3: CITAZIONI --- */
-  const q1on=t>6.9&&t<9.8, q2on=t>9.4&&t<12.4;
-  show($('q1'),q1on); show($('q2'),q2on);
-  if(q1on){
-    const qm=eOutBack(P(t,7.0,7.6)); $('q1').querySelector('.qmark').style.opacity=clamp(qm); $('q1').querySelector('.qmark').style.transform=`scale(${lerp(.6,1,qm)})`;
-    reveal(U.q1.slice(0,5),t,7.15,.09,.6,{dy:30,blur:16,scale:.06});
-    reveal(U.q1.slice(5),t,7.95,.09,.6,{dy:30,blur:16,scale:.06});
-    goldShimmer(U.q1,t,7.6);
-    const ak=eOutC(P(t,8.5,9.0)); $('q1attr').style.opacity=ak; $('q1src').style.opacity=ak*.9; $('q1attr').style.letterSpacing=`${lerp(.5,.32,ak)}em`;
-    if(t>9.3) layerOut($('q1'),t,9.3,9.7,{dy:-36,blur:16}); else {$('q1').style.opacity=1;$('q1').style.transform='none';$('q1').style.filter='none'}
-  }
-  if(q2on){
-    const qm=eOutBack(P(t,9.55,10.1)); $('q2').querySelector('.qmark').style.opacity=clamp(qm); $('q2').querySelector('.qmark').style.transform=`scale(${lerp(.6,1,qm)})`;
-    reveal(U.q2.slice(0,4),t,9.7,.1,.6,{dy:30,blur:16,scale:.06});
-    // "forever." arriva per ultimo, più lento e luminoso
-    const fk=eOutC(P(t,10.75,11.5)); const fe=U.q2[5].el;
-    reveal([U.q2[4]],t,10.55,.1,.6,{dy:30,blur:16});
-    fe.style.opacity=fk; fe.style.filter=`blur(${(1-fk)*20}px) drop-shadow(0 0 ${fk*18}px rgba(240,200,120,.55))`; fe.style.transform=`scale(${lerp(1.25,1,fk)})`;
-    goldShimmer(U.q2,t,10.9);
-    const ak=eOutC(P(t,11.1,11.6)); $('q2attr').style.opacity=ak; $('q2src').style.opacity=ak*.9; $('q2attr').style.letterSpacing=`${lerp(.5,.32,ak)}em`;
-    if(t>11.85) layerOut($('q2'),t,11.85,12.25,{dy:-36,blur:16}); else {$('q2').style.opacity=1;$('q2').style.transform='none';$('q2').style.filter='none'}
-  }
+  [['q1',U.q1,16.8,20.4],['q2',U.q2,20.4,24.0]].forEach(([id,units,a,b])=>{
+    const el=$(id); const on=t>=a-.05&&t<=b; vis(el,on); if(!on) return;
+    const qm=eOutBack(P(t,a,a+.5)); const m=el.querySelector('.qmark'); m.style.opacity=clamp(qm); m.style.transform=`scale(${lerp(.5,1,qm)})`;
+    reveal(units,t,a+.15,.045,.45,{dy:30,blur:14,scale:.05});
+    shimmer(units,t,a+.7);
+    const ak=eOutC(P(t,a+.9,a+1.3)); el.querySelector('.qattr').style.opacity=ak; el.querySelector('.qsrc').style.opacity=ak;
+    const o=eInOutC(P(t,b-.35,b)); el.style.opacity=1-o; el.style.transform=`translateY(${-o*50}px)`; el.style.filter=o>0?`blur(${o*14}px)`:'none';
+  });
 
-  /* --- S4: EREDITÀ --- */
-  const s4on=t>12.0&&t<16.8;
-  show($('timeTxt'),s4on); show($('ciNote'),s4on);
+  /* --- S4 --- */
+  const s4on=t>=24.0&&t<=28.2;
+  ['s4k','s4t','ciNote'].forEach(id=>vis($(id),s4on));
   if(s4on){
-    reveal(U.time,t,12.9,.08,.7,{dy:26,blur:14});
-    goldShimmer(U.time,t,13.4);
-    $('ciNote').style.opacity=eOutC(P(t,12.5,13.1))*.95;
-    const out=eInOutC(P(t,15.8,16.5));
-    [$('timeTxt'),$('ciNote')].forEach(e=>{e.style.opacity=(e.id==='ciNote'?parseFloat(e.style.opacity):1)*(1-out); e.style.filter=out>0?`blur(${out*12}px)`:'none'});
+    const o=eInOutC(P(t,27.85,28.2));
+    const kk=eOutC(P(t,24.1,24.6)); $('s4k').style.opacity=kk*(1-o); $('s4k').style.transform=`translateX(${(1-kk)*-30}px)`;
+    reveal(U.s4,t,24.35,.06,.5,{dy:26,blur:12}); shimmer(U.s4,t,24.9);
+    $('s4t').style.opacity=1-o; $('s4t').style.filter=o>0?`blur(${o*12}px)`:'none';
+    $('ciNote').style.opacity=eOutC(P(t,24.6,25.1))*(1-o);
+    drawCompoundLabels(t,s4a);
   }
 
-  /* --- S5: FINALE --- */
-  const s5on=t>16.3;
-  show($('thanks'),s5on); show($('thanksSub'),s5on);
+  /* --- S5 --- */
+  const s5on=t>=28.2; vis($('thanks'),s5on); vis($('thanksSub'),s5on);
   if(s5on){
-    U.thanks.forEach((u,i)=>{
-      const k=eOutC(P(t,16.55+i*.028,16.55+i*.028+.8));
-      u.el.style.opacity=k; u.el.style.filter=`blur(${(1-k)*10}px)`; u.el.style.transform=`translateY(${(1-k)*18}px)`;
-    });
-    reveal(U.sub,t,17.95,.06,.7,{dy:16,blur:10});
-    goldShimmer(U.sub,t,18.4);
+    U.thanks.forEach((u,i)=>{const k=eOutC(P(t,28.35+i*.022,28.35+i*.022+.6)); u.el.style.opacity=k; u.el.style.filter=k<1?`blur(${(1-k)*10}px)`:'none'; u.el.style.transform=`translateY(${(1-k)*20}px)`});
+    reveal(U.sub,t,29.5,.05,.5,{dy:16,blur:10}); shimmer(U.sub,t,30.0);
   }
+  /* credito foto (CC BY-SA 2.0) */
+  const cr=eOutC(P(t,1.3,1.8))*(1-eOutC(P(t,3.2,3.5)))+eOutC(P(t,30.4,30.8)); const ce=$('credit');
+  vis(ce,cr>0); ce.style.opacity=clamp(cr)*.95; ce.style.top=(t<10?1400:1470)+'px';
 
-  /* --- CREDITO FOTO (licenza CC BY-SA: attribuzione obbligatoria) --- */
-  const cr = eOutC(P(t,1.9,2.4))*(1-eOutC(P(t,2.95,3.3))) + eOutC(P(t,18.4,18.8));
-  $('credit').style.opacity = clamp(cr)*.95;
-  $('credit').style.top = (t<10 ? 1395 : 1470)+'px';
-
-  /* --- GRANA + FADE --- */
   gg.putImageData(grainFrames[Math.floor(t*30)%6],0,0);
-  const fin = eInOutS(P(t,18.95,19.8));
-  const st  = 1-eOutC(P(t,0,0.25));
-  $('fade').style.opacity=Math.max(fin,st);
+  $('fade').style.opacity=Math.max(1-eOutC(P(t,0,.15)), eInOutS(P(t,31.9,END)));
 }
 window.renderAt=renderAt;
+window.END=END;
 window.ready=document.fonts.ready.then(()=>{renderAt(0);return true});
 </script>
 </body>
