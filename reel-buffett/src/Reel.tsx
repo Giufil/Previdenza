@@ -19,7 +19,6 @@ import {
   PaintingScene,
   PatienceScene,
   PortfolioScene,
-  RulesRecap,
   Versus,
   YearRange,
 } from "./components/Graphics";
@@ -295,14 +294,19 @@ export const Reel: React.FC = () => {
         src="img/buffett_selectusa_2015.jpg"
         start={103.45}
         end={105.65}
-        credit="Foto: U.S. International Trade Administration, pubblico dominio"
         filter="grayscale(1) contrast(1.08)"
-        objectPosition="45% 30%"
+        objectPosition="63% 30%"
         pan={{ fromScale: 1.0, toScale: 1.06 }}
         darken={0.1}
       />
-      {/* "Il mio compito è…": the gaze drifts off-camera here, so the face is covered by the rules recap */}
-      <RulesRecap start={106.65} end={111.14 + 0.6} fadeOut={0} rulesAt={107.1} missionAt={109.2} />
+      <KineticTitle
+        start={105.6}
+        end={109.2}
+        lines={[
+          { text: "LE SUE REGOLE", at: 105.75, size: 76 },
+          { text: "restano.", at: 106.3, size: 88, font: "serif", italic: true, weight: 600, color: C.gold },
+        ]}
+      />
       <EndCard start={111.1} end={115.0} />
 
       {/* ===== CAPTIONS (always on, including over the painting) */}

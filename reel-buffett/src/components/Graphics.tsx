@@ -315,8 +315,8 @@ export const ChartScene: React.FC<
   const o = env(t, start, end, fadeIn, fadeOut);
   const cx = 200;
   const cw = 760;
-  const cy = 380;
-  const ch = 370;
+  const cy = 370;
+  const ch = 330;
   const minLog = 3;
   const maxLog = 8;
   const X = (yr: number) => cx + (yr / YEARS) * cw;
@@ -338,11 +338,14 @@ export const ChartScene: React.FC<
   const sixty = prog(t, sixtyAt, sixtyAt + 0.45);
   const startP = prog(t, start + 0.1, start + 0.6);
   const result = (label: string, rate: string, value: number, color: string, appear: number, done: number, bg: string) => (
-    <div style={{ flex: 1, opacity: appear, transform: `translateY(${(1 - appear) * 30}px)`, borderRadius: 22, padding: "16px 18px 18px", background: bg, border: `2px solid ${color}`, textAlign: "center" }}>
-      <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 24, letterSpacing: "0.08em", color: C.white }}>{label}</div>
-      <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 22, color: C.grey, marginTop: 2 }}>+{rate}% l'anno</div>
-      <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 20, color: C.grey, marginTop: 10, letterSpacing: "0.1em" }}>NEL 2024</div>
-      <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 58, lineHeight: 1.1, color, fontVariantNumeric: "tabular-nums", transform: `scale(${0.9 + 0.1 * done})` }}>≈ {fmtBig(value)}</div>
+    <div style={{ flex: 1, opacity: appear, transform: `translateY(${(1 - appear) * 30}px)`, borderRadius: 22, padding: "14px 16px 16px", background: bg, border: `2px solid ${color}`, textAlign: "center" }}>
+      <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 26, letterSpacing: "0.08em", color: C.white }}>{label}</div>
+      {/* the rate is what the voice talks about: largest element of the card */}
+      <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 84, lineHeight: 1.05, color, fontVariantNumeric: "tabular-nums" }}>+{rate}%</div>
+      <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 22, color: C.white, letterSpacing: "0.12em" }}>ALL'ANNO</div>
+      <div style={{ margin: "12px auto 10px", width: "70%", height: 1, background: "rgba(255,255,255,0.25)" }} />
+      <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 19, color: C.grey, letterSpacing: "0.08em" }}>1.000 € DIVENTANO NEL 2024</div>
+      <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 44, lineHeight: 1.15, color, fontVariantNumeric: "tabular-nums", transform: `scale(${0.92 + 0.08 * done})` }}>≈ {fmtBig(value)}</div>
     </div>
   );
   return (
@@ -378,15 +381,15 @@ export const ChartScene: React.FC<
         <text x={cx + cw} y={cy + ch + 34} fill={C.grey} fontFamily={SANS} fontWeight={700} fontSize={22} textAnchor="end">2024</text>
       </svg>
       {/* final values: large, in boxes */}
-      <div style={{ position: "absolute", top: 815, left: 60, right: 60, display: "flex", gap: 22 }}>
+      <div style={{ position: "absolute", top: 762, left: 60, right: 60, display: "flex", gap: 22 }}>
         {result("BERKSHIRE", pct(brkPct), b.v, C.gold, prog(t, brkDraw[0], brkDraw[0] + 0.4), prog(t, brkDraw[1] - 0.2, brkDraw[1] + 0.3), "rgba(227,194,129,0.12)")}
         {result("S&P 500", pct(spxPct), ps > 0 ? s.v : CAPITAL, C.white, prog(t, spxDraw[0] - 0.2, spxDraw[0] + 0.2), prog(t, spxDraw[1] - 0.2, spxDraw[1] + 0.3), "rgba(255,255,255,0.06)")}
       </div>
-      <div style={{ position: "absolute", top: 1030, width: "100%", textAlign: "center" }}>
-        <div style={{ fontFamily: SANS, fontWeight: 900, fontSize: 50, color: C.white, opacity: big, transform: `scale(${0.85 + 0.15 * big})` }}>RENDIMENTO QUASI DOPPIO.</div>
-        <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 44, color: C.gold, opacity: sixty, transform: `translateY(${(1 - sixty) * 20}px)` }}>Per sessant'anni.</div>
+      <div style={{ position: "absolute", top: 1085, width: "100%", textAlign: "center" }}>
+        <div style={{ fontFamily: SANS, fontWeight: 900, fontSize: 46, color: C.white, opacity: big, transform: `scale(${0.85 + 0.15 * big})` }}>RENDIMENTO QUASI DOPPIO.</div>
+        <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 40, color: C.gold, opacity: sixty, transform: `translateY(${(1 - sixty) * 20}px)` }}>Per sessant'anni.</div>
       </div>
-      <div style={{ position: "absolute", top: 1160, left: 90, right: 90, fontFamily: SANS, fontWeight: 500, fontSize: 15, lineHeight: 1.3, color: "rgba(255,255,255,0.5)", textAlign: "center" }}>
+      <div style={{ position: "absolute", top: 1200, left: 90, right: 90, fontFamily: SANS, fontWeight: 500, fontSize: 15, lineHeight: 1.3, color: "rgba(255,255,255,0.5)", textAlign: "center" }}>
         Simulazione ai rendimenti medi annui composti 1965-2024 (scala logaritmica), senza cambio, tasse e costi; non è l'andamento anno per anno.
         Fonte: Berkshire Hathaway, lettera agli azionisti 2024 (S&P 500 con dividendi).
       </div>

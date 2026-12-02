@@ -323,7 +323,7 @@ cue("hit", 81.6, -18); cue("w", 83.65, -24); cue("hits", 85.2, -24); cue("w", 86
 cue("hit", 90.35, -21); cue("shim", 94.88, -28)
 cue("ws", 96.6, -30); cue("w", 99.2, -30)
 # FINALE
-cue("w", 103.35, -28); cue("ws", 106.6, -28); cue("pop", 107.1, -30); cue("pop", 107.45, -30); cue("pop", 107.8, -30); cue("pop", 108.15, -30); cue("hits", 111.1, -22); cue("shim", 111.4, -30)
+cue("w", 103.35, -28); cue("hits", 105.75, -25); cue("hits", 111.1, -22); cue("shim", 111.4, -30)
 
 lib = {"w": W, "ws": WS, "hit": HIT, "hits": HITS, "tick": TICK, "pop": POP, "poph": POPH, "page": PAGE, "shim": SHIM, "riser": RIS}
 for kind, at, d in cues:

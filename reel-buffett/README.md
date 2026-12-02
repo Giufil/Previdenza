@@ -1,4 +1,4 @@
-# Reel "Warren Buffett" – progetto sorgente (v3)
+# Reel "Warren Buffett" – progetto sorgente (v4)
 
 Montaggio programmatico in [Remotion](https://www.remotion.dev) (React). 1080×1920, 30 fps, ~105,6 s.
 
