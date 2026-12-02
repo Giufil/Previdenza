@@ -12,11 +12,13 @@ Reel commemorativo Instagram · 1080×1920 (9:16) · 30 fps · H.264 + AAC · 19
 | `src/render.js` | Render frame per frame con Chromium (Playwright), poi ffmpeg in H.264 |
 | `src/make_audio.py` | Colonna sonora **originale**, sintetizzata nel codice: pianoforte, archi ed effetti sonori |
 | `src/cues.json` | Tempi degli effetti sonori, allineati alla timeline visiva |
-| `assets/photo/` | Fotografia sorgente e versione ottimizzata in HD |
+| `src/make_cutout.py` | Scontorno della foto (PIL + numpy): maschera tracciata a mano, matting cromatico sui bordi, correzioni locali |
+| `assets/photo/` | Foto sorgente, scontorno PNG (`buffett_ku_cutout.png`) e foto alternativa in pubblico dominio |
 | `assets/fonts/` | Cormorant Garamond, Playfair Display, Montserrat (licenza SIL OFL) |
 
 ### Rigenerare il video
 ```bash
+python3 src/make_cutout.py             # -> assets/photo/buffett_ku_cutout.png
 python3 src/make_audio.py              # -> audio/soundtrack.wav
 node src/render.js video               # -> output/video_noaudio.mp4
 ffmpeg -i output/video_noaudio.mp4 -i audio/soundtrack.wav \
@@ -37,7 +39,10 @@ node src/render.js stills 4.4 8.8      # anteprime di singoli fotogrammi
 
 ## Fonti, licenze e verifiche
 
-- **Fotografia:** "Warren Buffett at the 2015 SelectUSA Investment Summit (cropped)". Autore: U.S. International Trade Administration. **Pubblico dominio**, perché opera del governo federale USA. [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Warren_Buffett_at_the_2015_SelectUSA_Investment_Summit_(cropped).jpg)
+- **Fotografia:** "Warren Buffett KU Visit", © Mark Hirschey, 6 maggio 2005, licenza **CC BY-SA 2.0** ([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Warren_Buffett_KU_Visit.jpg), [testo della licenza](https://creativecommons.org/licenses/by-sa/2.0/)). La foto è stata **modificata**: scontornata, con sfondo sostituito, regolazione colore e luce. Obblighi:
+  - **Attribuzione:** il credito compare nel video (0:02 e 0:18). Va ripetuto nella didascalia del post, per esempio: *"Foto: Mark Hirschey, CC BY-SA 2.0 (commons.wikimedia.org), elaborata"*.
+  - **Condividi allo stesso modo:** il video, in quanto opera derivata, va distribuito con licenza CC BY-SA 2.0 o compatibile.
+- **Foto alternativa:** "Warren Buffett at the 2015 SelectUSA Investment Summit (cropped)", U.S. International Trade Administration, **pubblico dominio** ([Commons](https://commons.wikimedia.org/wiki/File:Warren_Buffett_at_the_2015_SelectUSA_Investment_Summit_(cropped).jpg)). Era usata nella prima versione del video.
 - **Musica ed effetti:** composizione originale generata da `make_audio.py`. Nessun campione esterno, quindi nessun rischio di Content ID.
 - **Font:** Google Fonts, licenza SIL Open Font License.
 - **Citazioni:**

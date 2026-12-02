@@ -16,15 +16,18 @@
   .abs{position:absolute;left:0;top:0}
   /* ---------- FOTO ---------- */
   #photoWrap{position:absolute;left:0;top:0;width:1080px;height:1920px}
-  #photo{position:absolute;left:50%;top:0;width:1080px;height:1438px;margin-left:-540px;
-    background:url('../assets/photo/buffett_hd.jpg') center top/cover no-repeat;
-    transform-origin:50% 36%;
-    -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 46%,rgba(0,0,0,.5) 60%,transparent 74%);
-            mask-image:linear-gradient(to bottom,#000 0%,#000 46%,rgba(0,0,0,.5) 60%,transparent 74%);}
+  #photo{position:absolute;left:-84px;top:-10px;width:1280px;height:1560px;
+    background:url('../assets/photo/buffett_ku_cutout.png') center top/100% 100% no-repeat;
+    transform-origin:49% 31%;
+    -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 47%,rgba(0,0,0,.5) 57%,transparent 67%);
+            mask-image:linear-gradient(to bottom,#000 0%,#000 47%,rgba(0,0,0,.5) 57%,transparent 67%);}
+  #backGlow{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none;
+    background:radial-gradient(ellipse 52% 28% at 54% 25%,rgba(255,196,120,.42) 0%,rgba(190,130,60,.16) 45%,transparent 75%)}
+  #shade{position:absolute;inset:0;mix-blend-mode:multiply;pointer-events:none;
+    background:linear-gradient(100deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.30) 30%,rgba(0,0,0,0) 55%),
+               linear-gradient(to bottom,rgba(0,0,0,0) 40%,rgba(0,0,0,.35) 60%)}
   #photoEdge{position:absolute;inset:0;pointer-events:none;
-    background:
-      linear-gradient(to right,rgba(0,0,0,.55),transparent 18%,transparent 82%,rgba(0,0,0,.55)),
-      linear-gradient(to bottom,rgba(0,0,0,.35),transparent 12%)}
+    background:linear-gradient(to bottom,rgba(0,0,0,.30),transparent 10%)}
   #warm{position:absolute;inset:0;mix-blend-mode:soft-light;opacity:0;
     background:radial-gradient(ellipse 70% 45% at 42% 30%,#ffb45c 0%,rgba(255,150,60,.35) 45%,transparent 75%)}
   #beam{position:absolute;left:-600px;top:-200px;width:700px;height:2600px;mix-blend-mode:screen;opacity:0;
@@ -78,14 +81,19 @@
   #ciNote{top:1528px;font-family:'Montserrat';font-weight:400;font-size:22px;letter-spacing:.12em;color:#9c968b}
 
   /* scena 5 */
+  #credit{top:1452px;font-family:'Montserrat';font-weight:400;font-size:19px;letter-spacing:.08em;color:#8a857c}
   #thanks{top:985px;font-family:'Playfair Display';font-style:italic;font-weight:500;font-size:80px;line-height:1.18;color:#FBF6EC}
   #thanksSub{top:1318px;font-family:'Montserrat';font-weight:400;font-size:34px;line-height:1.6;letter-spacing:.05em;color:#E9E3D6}
 </style>
 </head>
 <body>
 <div id="stage">
+  <div id="backGlow"></div>
+  <canvas id="fxBack" width="1080" height="1920" class="abs"></canvas>
+  <div id="dollar">$</div>
   <div id="photoWrap">
     <div id="photo"></div>
+    <div id="shade"></div>
     <div id="warm"></div>
     <div id="photoEdge"></div>
   </div>
@@ -93,7 +101,6 @@
   <div id="darkness"></div>
   <div id="vignette"></div>
   <canvas id="fx" width="1080" height="1920"></canvas>
-  <div id="dollar">$</div>
 
   <!-- SCENA 1 -->
   <div id="title" class="layer shadow">
@@ -136,6 +143,7 @@
   <div id="thanks" class="layer shadow"></div>
   <div id="thanksSub" class="layer shadow"></div>
 
+  <div id="credit" class="layer">Foto: Mark Hirschey (2005) · CC BY-SA 2.0 · elaborata</div>
   <canvas id="grain" width="540" height="960" style="width:1080px;height:1920px"></canvas>
   <div id="fade"></div>
 </div>
@@ -212,7 +220,7 @@ const U={
 };
 
 /* ======================= PARTICELLE / GRANA ======================= */
-const fx=$('fx'), g=fx.getContext('2d');
+const fx=$('fx'), gF=fx.getContext('2d'), gB=$('fxBack').getContext('2d'); let g=gF;
 const R=rnd(1930);
 const dust=[...Array(90)].map(()=>({x:R()*1080,y:R()*1920,r:1+R()*3.2,sp:8+R()*26,ph:R()*6.28,fr:.4+R()*1.4,dx:(R()-.5)*14,blur:R()<.18}));
 const grain=$('grain'), gg=grain.getContext('2d');
@@ -314,7 +322,9 @@ function renderAt(t){
   bright *= lerp(1,.86, eInOutC(P(t,12.0,12.6))*(1-eInOutC(P(t,15.8,16.6))));
   bright *= lerp(1,1.10,eInOutC(P(t,16.0,17.6)));
   const sat = lerp(.82,.95,eInOutC(P(t,16,17.6)));
-  $('photo').style.filter=`brightness(${bright}) contrast(1.10) saturate(${sat})`;
+  const rim = .30 + .25*eInOutC(P(t,16.0,17.8));
+  $('photo').style.filter=`brightness(${bright*.94}) contrast(1.10) saturate(${sat*.92}) drop-shadow(0 0 18px rgba(255,205,140,${rim*clamp(bright)})) drop-shadow(0 0 3px rgba(255,225,180,${rim*1.2*clamp(bright)}))`;
+  $('backGlow').style.opacity = clamp(bright)*(.75 + .45*eInOutC(P(t,16.0,17.8)));
   $('warm').style.opacity = .25 + .85*eInOutC(P(t,16.0,17.8));
 
   // luce che "accende" il volto (S1)
@@ -328,13 +338,15 @@ function renderAt(t){
   else $('beam').style.opacity=0;
 
   /* --- CANVAS FX --- */
-  g.clearRect(0,0,1080,1920);
+  gF.clearRect(0,0,1080,1920); gB.clearRect(0,0,1080,1920); g=gF;
   const dustAmt = .35 + .25*P(t,3,7) + .4*P(t,12,17);
   drawDust(t, dustAmt*(1-P(t,18.9,19.8)));
+  g=gB;   // grafici DIETRO al soggetto
   const s2a = eOutC(P(t,3.5,4.0))*(1-eInOutC(P(t,6.55,7.0)));
   drawCompare(t,s2a);
   const s4a = eOutC(P(t,12.0,12.4))*(1-eInOutC(P(t,15.8,16.6)));
   drawCompound(t,s4a);
+  g=gF;
 
   /* --- S1: TITOLO --- */
   const s1=$('title'); show(s1,t<3.6);
@@ -418,6 +430,11 @@ function renderAt(t){
     reveal(U.sub,t,17.95,.06,.7,{dy:16,blur:10});
     goldShimmer(U.sub,t,18.4);
   }
+
+  /* --- CREDITO FOTO (licenza CC BY-SA: attribuzione obbligatoria) --- */
+  const cr = eOutC(P(t,1.9,2.4))*(1-eOutC(P(t,2.95,3.3))) + eOutC(P(t,18.4,18.8));
+  $('credit').style.opacity = clamp(cr)*.95;
+  $('credit').style.top = (t<10 ? 1395 : 1470)+'px';
 
   /* --- GRANA + FADE --- */
   gg.putImageData(grainFrames[Math.floor(t*30)%6],0,0);
