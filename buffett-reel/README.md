@@ -4,7 +4,6 @@ Reel celebrativo Instagram · 1080×1920 (9:16) · 60 fps · H.264 + AAC · 36,0
 
 **File finali:**
 - `output/buffett_reel_effetti.mp4`: senza musica, con i soli effetti sonori sincronizzati (tick, whoosh, chime). Pensato per aggiungere la propria musica.
-- `output/buffett_reel_muto.mp4`: senza alcun audio.
 - `audio/sfx_only.wav`: traccia dei soli effetti, da usare in un editor.
 
 ## Struttura del progetto
@@ -26,7 +25,6 @@ python3 src/make_audio.py              # -> audio/sfx_only.wav (solo effetti)
 ./src/render_parallel.sh               # -> output/video_noaudio.mp4 (60 fps, 4 blocchi in parallelo)
 ffmpeg -i output/video_noaudio.mp4 -i audio/sfx_only.wav -c:v copy -c:a aac -b:a 256k \
   -shortest -movflags +faststart output/buffett_reel_effetti.mp4
-ffmpeg -i output/video_noaudio.mp4 -c:v copy -an -movflags +faststart output/buffett_reel_muto.mp4
 node src/render.js stills 4.4 8.8      # anteprime di singoli fotogrammi (tempi reali)
 ```
 
@@ -44,7 +42,7 @@ La timeline interna di `index.html` è di 41,4 s. Viene riprodotta **1,15 volte 
 | 21,6–26,4 s | Citazione 1 | "Il **prezzo** è quello che paghi. Il **valore** è quello che ottieni." |
 | 26,4–30,6 s | Citazione 2 | "Il nostro periodo di possesso preferito? **Per sempre**." |
 | 30,6–36,0 s | Il tempo | "Prima azione? A 11 anni." Curva dell'interesse composto e "Il **tempo** è il più grande alleato di chi investe." |
-| 36,0–41,4 s | Finale | "Grazie per tutto quello che ci hai insegnato." e la dedica |
+| 36,0–41,4 s | Finale | "Grazie, Warren." in grande e la dedica "Continua a insegnare lassù la potenza dell’interesse composto." |
 
 - Il logo "Giulio Filieri · Financial Advisor · Fineco" è sempre visibile in basso, largo 270 px, e si ingrandisce leggermente nel finale. È stato convertito in bianco su sfondo trasparente: il file è `assets/logo/logo_white.png`, l'originale è `logo_original.png`.
 - Tutte le cifre usano numeri allineati (*lining figures*). Le cifre "old-style" di Playfair Display sembravano tagliate.
