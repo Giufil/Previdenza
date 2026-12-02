@@ -8,6 +8,7 @@
   :root{ --gold:#F2C14E; --gold-l:#FFE3A3; --gold-d:#C8922E; --navy:#0B1630; --ink:#05080F; }
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{width:1080px;height:1920px;background:#000;overflow:hidden}
+  *{font-variant-numeric:lining-nums tabular-nums;font-feature-settings:'lnum' 1,'tnum' 1}
   #stage{position:relative;width:1080px;height:1920px;overflow:hidden;
     background:radial-gradient(ellipse 110% 65% at 55% 26%,#1B2D57 0%,#0D1834 42%,#060B18 78%,#03060D 100%)}
   .abs{position:absolute;left:0;top:0}
@@ -48,7 +49,7 @@
   #s1dates{font-family:'Montserrat';font-weight:500;font-size:42px;letter-spacing:.34em;padding-left:.34em;color:#E9EEF8}
 
   /* CARD (S2) */
-  .card{position:absolute;left:70px;width:940px;top:985px;padding:44px 50px 46px;border-radius:34px;text-align:left;visibility:hidden;
+  .card{position:absolute;left:70px;width:940px;top:975px;padding:44px 50px 46px;border-radius:34px;text-align:left;visibility:hidden;
     background:linear-gradient(160deg,rgba(28,46,92,.62),rgba(10,18,40,.72));
     border:1.5px solid rgba(242,193,78,.38);
     box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);
@@ -62,6 +63,19 @@
   .card .t{font-family:'Montserrat';font-weight:400;font-size:36px;line-height:1.35;color:#E6EBF5;margin-top:22px}
   .card .t b{font-weight:600;color:#FFE3A3}
   .card .src{font-family:'Montserrat';font-weight:400;font-size:22px;letter-spacing:.04em;color:#9AA6BF;margin-top:20px}
+  .card .t2{font-family:'Montserrat';font-weight:500;font-size:33px;line-height:1.3;color:#FFFFFF;margin-top:16px}
+  .row{margin-top:22px}
+  .rl{font-family:'Montserrat';font-weight:700;font-size:28px;letter-spacing:.06em;color:#FFFFFF}
+  .rl span{display:block;font-weight:400;font-size:26px;letter-spacing:0;color:#C3CCDD;margin-top:4px}
+  .rbar{display:flex;align-items:center;gap:22px;margin-top:10px}
+  .track{flex:1;height:30px;border-radius:15px;background:rgba(255,255,255,.07);overflow:hidden}
+  .fill{height:100%;width:0;border-radius:15px}
+  .fillB{background:linear-gradient(90deg,#C8922E,#F6CB62,#FFE3A3);box-shadow:0 0 24px rgba(246,203,98,.6)}
+  .fillS{background:#AEB7C9}
+  .rv{font-family:'Playfair Display';font-weight:700;font-size:62px;width:330px;text-align:right;line-height:1}
+  .rvS{color:#C5CDDC}
+  .punch{font-family:'Montserrat';font-weight:500;font-size:40px;color:#FFFFFF;margin-top:20px}
+  .punch b{font-weight:700;color:#FFE3A3}
   .vs{display:flex;gap:60px;margin-top:20px;align-items:flex-end}
   .vs .n1{font-family:'Playfair Display';font-weight:700;font-size:150px;line-height:.9}
   .vs .n2{font-family:'Playfair Display';font-weight:700;font-size:96px;line-height:.9;color:#AEB7C9}
@@ -69,10 +83,10 @@
   .chartSpace{height:175px}
 
   /* QUOTES */
-  .quote{top:1000px}
+  .quote{top:965px}
   .qmark{font-family:'Playfair Display';font-weight:700;font-size:190px;line-height:.6;height:80px}
-  .qtext{font-family:'Cormorant Garamond';font-style:italic;font-weight:600;font-size:94px;line-height:1.06;color:#FFFFFF;padding:0 50px}
-  .qattr{font-family:'Montserrat';font-weight:600;font-size:30px;letter-spacing:.3em;padding-left:.3em;color:#F2C14E;margin-top:38px}
+  .qtext{font-family:'Cormorant Garamond';font-style:italic;font-weight:600;font-size:90px;line-height:1.04;color:#FFFFFF;padding:0 50px}
+  .qattr{font-family:'Montserrat';font-weight:600;font-size:30px;letter-spacing:.3em;padding-left:.3em;color:#F2C14E;margin-top:28px}
   .qsrc{font-family:'Montserrat';font-weight:400;font-size:24px;letter-spacing:.06em;color:#AEB7C9;margin-top:12px}
 
   /* S4 */
@@ -83,6 +97,7 @@
   /* S5 */
   #thanks{top:985px;font-family:'Playfair Display';font-style:italic;font-weight:600;font-size:86px;line-height:1.14;color:#FFFFFF}
   #thanksSub{top:1330px;font-family:'Montserrat';font-weight:500;font-size:36px;line-height:1.5;letter-spacing:.02em;color:#E6EBF5}
+  #logo{position:absolute;left:50%;top:1606px;width:560px;margin-left:-280px;opacity:0;filter:drop-shadow(0 2px 10px rgba(0,0,0,.6))}
   #credit{top:1452px;font-family:'Montserrat';font-weight:400;font-size:20px;letter-spacing:.06em;color:#8D98B0}
 </style>
 </head>
@@ -120,14 +135,19 @@
     <div class="t">Nel 1965 era una <b>fabbrica tessile</b> in difficoltà.</div>
     <div class="src">Prima società USA non tecnologica oltre i 1.000 miliardi (2024)</div>
   </div>
-  <div class="card" id="cC"><div class="bar"></div>
-    <div class="k">60 anni di risultati</div>
-    <div class="vs">
-      <div><div class="n1 gold"><span id="nC1">0,0</span>%</div><div class="l">BERKSHIRE</div></div>
-      <div><div class="n2"><span id="nC2">0,0</span>%</div><div class="l" style="color:#AEB7C9">S&amp;P 500</div></div>
+  <div class="card" id="cC" style="top:925px;padding-top:38px;padding-bottom:36px"><div class="bar"></div>
+    <div class="k">Ha battuto il mercato</div>
+    <div class="t2">1.000 $ investiti nel 1965, nel 2024 valevano:</div>
+    <div class="row">
+      <div class="rl">BERKSHIRE HATHAWAY<span>la sua società · +19,9% l’anno</span></div>
+      <div class="rbar"><div class="track"><div class="fill fillB" id="barB"></div></div><div class="rv gold"><span id="vB">0</span> mln $</div></div>
     </div>
-    <div class="chartSpace"></div>
-    <div class="src">Rendimento medio annuo 1965–2024 · Lettera agli azionisti 2024</div>
+    <div class="row">
+      <div class="rl">S&amp;P 500 = IL MERCATO<span>le 500 maggiori aziende USA · +10,4% l’anno</span></div>
+      <div class="rbar"><div class="track"><div class="fill fillS" id="barS"></div></div><div class="rv rvS"><span id="vS">0</span> mila $</div></div>
+    </div>
+    <div class="punch">Oltre <b>140 volte</b> di più.</div>
+    <div class="src">Rendimenti medi annui 1965–2024 · Fonte: Berkshire Hathaway</div>
   </div>
   <div class="card" id="cD"><div class="bar"></div>
     <div class="k">Oltre la finanza</div>
@@ -163,6 +183,7 @@
   <div id="thanksSub" class="layer shadow"></div>
   <div id="credit" class="layer">Foto: Mark Hirschey (2005) · CC BY-SA 2.0 · elaborata</div>
 
+  <img id="logo" src="../assets/logo/logo_white.png" alt="Giulio Filieri – Financial Advisor – Fineco">
   <div id="flash"></div>
   <canvas id="grain" width="540" height="960" style="width:1080px;height:1920px"></canvas>
   <div id="fade"></div>
@@ -223,8 +244,8 @@ function inOut(el,t,a,b,{dy=60,blur=16,sc=.04,outDur=.35}={}){
    Q1 16.8–20.4 | Q2 20.4–24.0 | S4 24.0–28.2 tempo | S5 28.2–32.4 finale
    (100 BPM: 1 battito = 0,6 s; ogni cambio scena cade su un battito)
 ============================================================== */
-const END=32.4;
-const CUTS=[3.6,7.2,10.2,13.8,16.8,20.4,24.0,28.2];
+const END=41.4;
+const CUTS=[4.2,8.4,12.6,17.4,21.6,26.4,30.6,36.0];
 
 const U={
   name:build($('s1name'),'WARREN BUFFETT','char'),
@@ -290,12 +311,12 @@ function drawCompare(t,alpha,top){
 /* S4: curva dell'interesse composto (scala lineare), disegnata DIETRO al soggetto */
 const CI={x0:96,x1:1000,yb:1480,yt:250,yrs:40,r:.10};
 function ciPt(yr){const v=Math.pow(1+CI.r,yr),vm=Math.pow(1+CI.r,CI.yrs);return[lerp(CI.x0,CI.x1,yr/CI.yrs),CI.yb-(v-1)/(vm-1)*(CI.yb-CI.yt)]}
-const CI_T0=24.5, CI_T1=27.0;
+const CI_T0=31.2, CI_T1=34.0;
 function drawCompound(t,alpha){
   if(alpha<=0) return;
   const k=P(t,CI_T0,CI_T1), yrNow=k*CI.yrs;
   g.save(); g.globalAlpha=alpha;
-  const gk=eOutC(P(t,24.0,24.8));
+  const gk=eOutC(P(t,30.6,31.4));
   g.strokeStyle='rgba(255,255,255,.08)'; g.lineWidth=1;
   for(let i=0;i<=4;i++){const x=lerp(CI.x0,CI.x1,i/4); g.beginPath(); g.moveTo(x,CI.yb); g.lineTo(x,lerp(CI.yb,CI.yt,gk)); g.stroke();}
   g.strokeStyle='rgba(242,193,78,.6)'; g.lineWidth=2; g.beginPath(); g.moveTo(CI.x0,CI.yb); g.lineTo(lerp(CI.x0,CI.x1,gk),CI.yb); g.stroke();
@@ -320,7 +341,7 @@ function drawCompoundLabels(t,alpha){
     g.fillStyle='#FFF0C8'; g.beginPath(); g.arc(x,y,8*m,0,7); g.fill();
     g.strokeStyle='rgba(255,240,200,.55)'; g.lineWidth=2; g.beginPath(); g.arc(x,y,18*m,0,7); g.stroke();
     g.font='600 23px Montserrat'; g.textAlign='center'; g.fillStyle='rgba(230,235,245,.9)'; g.fillText(`${yr} ANNI`,x,CI.yb+36);
-    g.font='700 '+(i===3?54:40)+'px "Playfair Display"'; g.fillStyle='#FFE3A3'; g.shadowColor='rgba(0,0,0,.9)'; g.shadowBlur=14;
+    g.font='700 '+(i===3?50:36)+'px Montserrat'; g.fillStyle='#FFE3A3'; g.shadowColor='rgba(0,0,0,.9)'; g.shadowBlur=14;
     g.textAlign='right'; if(i===3) g.fillText(lab,x-40,y+18); else g.fillText(lab,x-18,y-16);
     g.shadowBlur=0;
   });
@@ -332,7 +353,7 @@ function card(id,t,a,b,extra){
   const el=$(id); const {ki,ko}=inOut(el,t,a,b,{dy:90,blur:14,sc:.06});
   el.querySelector('.bar').style.width=`${eInOutC(P(t,a+.15,a+.9))*240}px`;
   el.querySelectorAll('.gold').forEach(e=>e.style.backgroundPosition=`${lerp(100,0,eInOutS(P(t,a+.5,a+1.8)))}% 50%`);
-  [...el.children].filter(c=>!c.classList.contains('bar')).forEach((c,i)=>{const k=eOutC(P(t,a+.12+i*.09,a+.62+i*.09)); c.style.opacity=k; c.style.transform=`translateY(${(1-k)*22}px)`});
+  [...el.children].filter(c=>!c.classList.contains('bar')&&!c.classList.contains('punch')).forEach((c,i)=>{const k=eOutC(P(t,a+.12+i*.09,a+.62+i*.09)); c.style.opacity=k; c.style.transform=`translateY(${(1-k)*22}px)`});
   if(extra) extra(ki,ko);
   return {a:ki*(1-ko),dy:(1-ki)*90-ko*50};
 }
@@ -344,41 +365,45 @@ function renderAt(t){
   const ty=lerp(30,-60,eInOutC(P(t,0.3,3.6)));
   const tx=Math.sin(t*.25)*7;
   $('photo').style.transform=`translate(${tx}px,${ty}px) scale(${zoom})`;
-  const bright=lerp(.25,1.0,eOutC(P(t,0,1.0))) * lerp(1,.80,eInOutC(P(t,16.6,17.1))*(1-eInOutC(P(t,23.8,24.3)))) * lerp(1,1.08,eInOutC(P(t,28.2,29.5)));
-  const rim=.4+.3*eInOutC(P(t,28.2,29.5));
+  const bright=lerp(.25,1.0,eOutC(P(t,0,1.0))) * lerp(1,.80,eInOutC(P(t,21.4,21.9))*(1-eInOutC(P(t,30.4,30.9)))) * lerp(1,1.08,eInOutC(P(t,36.0,37.3)));
+  const rim=.4+.3*eInOutC(P(t,36.0,37.3));
   $('photo').style.filter=`brightness(${bright}) contrast(1.06) saturate(1.02) drop-shadow(0 0 20px rgba(255,205,130,${rim})) drop-shadow(0 0 3px rgba(255,228,180,${rim*1.1}))`;
-  $('backGlow').style.opacity=clamp(.7+.15*Math.sin(t*1.3)+.35*eInOutC(P(t,28.2,29.5)));
+  $('backGlow').style.opacity=clamp(.7+.15*Math.sin(t*1.3)+.35*eInOutC(P(t,36.0,37.3)));
 
   let beamK=-1; [0.2,...CUTS].forEach(c=>{const k=P(t,c-.25,c+.75); if(k>0&&k<1) beamK=k});
   if(beamK>0){$('beam').style.opacity=Math.sin(Math.PI*beamK)*.85; $('beam').style.left=`${lerp(-700,1200,eInOutS(beamK))}px`} else $('beam').style.opacity=0;
-  let fl=0; [3.6,16.8,28.2].forEach(c=>{const k=P(t,c-.08,c+.5); if(k>0&&k<1) fl=Math.max(fl,(1-k)*(1-k)*.55)});
+  let fl=0; [4.2,21.6,36.0].forEach(c=>{const k=P(t,c-.08,c+.5); if(k>0&&k<1) fl=Math.max(fl,(1-k)*(1-k)*.55)});
   fl=Math.max(fl,(1-eOutC(P(t,0,.9)))*.8);
   $('flash').style.opacity=fl;
 
-  drawRays(t,eOutC(P(t,.2,1.5))*(1-.5*eInOutC(P(t,16.6,17.2))*(1-eInOutC(P(t,23.8,24.4))))+.6*eInOutC(P(t,28.2,29.6)));
+  drawRays(t,eOutC(P(t,.2,1.5))*(1-.5*eInOutC(P(t,21.4,22.0))*(1-eInOutC(P(t,30.4,31.0))))+.6*eInOutC(P(t,36.0,37.4)));
   gT.clearRect(0,0,1080,1920); gF.clearRect(0,0,1080,1920); gB.clearRect(0,0,1080,1920);
-  g=gB; const s4a=eOutC(P(t,24.0,24.4))*(1-eInOutC(P(t,27.9,28.4))); drawCompound(t,s4a);
+  g=gB; const s4a=eOutC(P(t,30.6,31.0))*(1-eInOutC(P(t,35.7,36.2))); drawCompound(t,s4a);
   g=gF;
-  drawDust(t,.45+.3*P(t,3,8)+.25*P(t,24,30));
+  drawDust(t,.45+.3*P(t,3,9)+.25*P(t,30,38));
 
   /* --- S1 --- */
-  const s1=$('s1'); vis(s1,t<3.7);
+  const s1=$('s1'); vis(s1,t<4.3);
   const s1k=eOutC(P(t,.35,1.0)); $('s1k').style.opacity=s1k; $('s1k').style.letterSpacing=`${lerp(.8,.42,s1k)}em`;
   U.name.forEach((u,i)=>{const c=(U.name.length-1)/2,d=Math.abs(i-c);const k=eOutExpo(P(t,.5+d*.03,.5+d*.03+.9));
     u.el.style.opacity=k;u.el.style.filter=k<1?`blur(${(1-k)*10}px)`:'none';u.el.style.transform=`translateX(${(i-c)*(1-k)*26}px) scale(${lerp(1.3,1,k)})`});
   $('s1rule').style.width=`${eInOutC(P(t,1.0,1.7))*700}px`;
   const dk=eOutC(P(t,1.2,1.8)); $('s1dates').style.opacity=dk; $('s1dates').style.transform=`translateY(${(1-dk)*16}px)`;
-  const s1o=eInOutC(P(t,3.3,3.6)); s1.style.opacity=1-s1o; s1.style.transform=`translateY(${-s1o*50}px)`; s1.style.filter=s1o>0?`blur(${s1o*14}px)`:'none';
+  const s1o=eInOutC(P(t,3.85,4.2)); s1.style.opacity=1-s1o; s1.style.transform=`translateY(${-s1o*50}px)`; s1.style.filter=s1o>0?`blur(${s1o*14}px)`:'none';
 
   /* --- S2: CARD --- */
-  card('cA',t,3.6,7.2,()=>{$('nA').textContent=fmtIT(158*eOutExpo(P(t,3.85,5.0)))});
-  card('cB',t,7.2,10.2,()=>{$('nB').textContent=fmtIT(1000*eOutExpo(P(t,7.45,8.6)))});
-  const cc=card('cC',t,10.2,13.8,()=>{const k=eOutExpo(P(t,10.45,11.6)); $('nC1').textContent=(19.9*k).toFixed(1).replace('.',','); $('nC2').textContent=(10.4*k).toFixed(1).replace('.',',')});
-  if(cc.a>0){ const el=$('cC'); const top=el.offsetTop+el.querySelector('.chartSpace').offsetTop-5+cc.dy; g=gT; drawCompare(t,cc.a*eOutC(P(t,10.5,10.9)),top); g=gF; }
-  card('cD',t,13.8,16.8,()=>{$('nD').textContent=fmtIT(60*eOutExpo(P(t,14.05,15.0)))});
+  card('cA',t,4.2,8.4,()=>{$('nA').textContent=fmtIT(158*eOutExpo(P(t,4.45,5.6)))});
+  card('cB',t,8.4,12.6,()=>{$('nB').textContent=fmtIT(1000*eOutExpo(P(t,8.65,9.8)))});
+  card('cC',t,12.6,17.4,()=>{
+    const kb=eInOutC(P(t,13.3,14.6)), ks=eInOutC(P(t,14.5,15.1));
+    $('barB').style.width=`${kb*100}%`; $('vB').textContent=fmtIT(54*eOutExpo(P(t,13.3,14.6)));
+    $('barS').style.width=`${ks*Math.max(100*378/53598,1.2)}%`; $('vS').textContent=fmtIT(380*eOutExpo(P(t,14.5,15.2)));
+    const pk=eOutBack(P(t,15.3,15.8)); const pe=$('cC').querySelector('.punch'); pe.style.opacity=clamp(pk); pe.style.transform=`scale(${lerp(.85,1,pk)})`;
+  });
+  card('cD',t,17.4,21.6,()=>{$('nD').textContent=fmtIT(60*eOutExpo(P(t,17.65,18.6)))});
 
   /* --- S3: CITAZIONI --- */
-  [['q1',U.q1,16.8,20.4],['q2',U.q2,20.4,24.0]].forEach(([id,units,a,b])=>{
+  [['q1',U.q1,21.6,26.4],['q2',U.q2,26.4,30.6]].forEach(([id,units,a,b])=>{
     const el=$(id); const on=t>=a-.05&&t<=b; vis(el,on); if(!on) return;
     const qm=eOutBack(P(t,a,a+.5)); const m=el.querySelector('.qmark'); m.style.opacity=clamp(qm); m.style.transform=`scale(${lerp(.5,1,qm)})`;
     reveal(units,t,a+.15,.045,.45,{dy:30,blur:14,scale:.05});
@@ -388,29 +413,32 @@ function renderAt(t){
   });
 
   /* --- S4 --- */
-  const s4on=t>=24.0&&t<=28.2;
+  const s4on=t>=30.6&&t<=36.0;
   ['s4k','s4t','ciNote'].forEach(id=>vis($(id),s4on));
   if(s4on){
-    const o=eInOutC(P(t,27.85,28.2));
-    const kk=eOutC(P(t,24.1,24.6)); $('s4k').style.opacity=kk*(1-o); $('s4k').style.transform=`translateX(${(1-kk)*-30}px)`;
-    reveal(U.s4,t,24.35,.06,.5,{dy:26,blur:12}); shimmer(U.s4,t,24.9);
+    const o=eInOutC(P(t,35.65,36.0));
+    const kk=eOutC(P(t,30.7,31.2)); $('s4k').style.opacity=kk*(1-o); $('s4k').style.transform=`translateX(${(1-kk)*-30}px)`;
+    reveal(U.s4,t,30.95,.06,.5,{dy:26,blur:12}); shimmer(U.s4,t,31.6);
     $('s4t').style.opacity=1-o; $('s4t').style.filter=o>0?`blur(${o*12}px)`:'none';
-    $('ciNote').style.opacity=eOutC(P(t,24.6,25.1))*(1-o);
+    $('ciNote').style.opacity=eOutC(P(t,31.2,31.7))*(1-o);
     drawCompoundLabels(t,s4a);
   }
 
   /* --- S5 --- */
-  const s5on=t>=28.2; vis($('thanks'),s5on); vis($('thanksSub'),s5on);
+  const s5on=t>=36.0; vis($('thanks'),s5on); vis($('thanksSub'),s5on);
   if(s5on){
-    U.thanks.forEach((u,i)=>{const k=eOutC(P(t,28.35+i*.022,28.35+i*.022+.6)); u.el.style.opacity=k; u.el.style.filter=k<1?`blur(${(1-k)*10}px)`:'none'; u.el.style.transform=`translateY(${(1-k)*20}px)`});
-    reveal(U.sub,t,29.5,.05,.5,{dy:16,blur:10}); shimmer(U.sub,t,30.0);
+    U.thanks.forEach((u,i)=>{const k=eOutC(P(t,36.15+i*.022,36.15+i*.022+.6)); u.el.style.opacity=k; u.el.style.filter=k<1?`blur(${(1-k)*10}px)`:'none'; u.el.style.transform=`translateY(${(1-k)*20}px)`});
+    reveal(U.sub,t,37.4,.05,.5,{dy:16,blur:10}); shimmer(U.sub,t,38.0);
   }
   /* credito foto (CC BY-SA 2.0) */
-  const cr=eOutC(P(t,1.3,1.8))*(1-eOutC(P(t,3.2,3.5)))+eOutC(P(t,30.4,30.8)); const ce=$('credit');
+  const cr=eOutC(P(t,1.3,1.8))*(1-eOutC(P(t,3.7,4.0)))+eOutC(P(t,38.4,38.8)); const ce=$('credit');
   vis(ce,cr>0); ce.style.opacity=clamp(cr)*.95; ce.style.top=(t<10?1400:1470)+'px';
 
   gg.putImageData(grainFrames[Math.floor(t*30)%6],0,0);
-  $('fade').style.opacity=Math.max(1-eOutC(P(t,0,.15)), eInOutS(P(t,31.9,END)));
+    /* logo: sempre presente in basso, leggermente più grande nel finale */
+  const lg=$('logo'); const lk=eOutC(P(t,.8,1.6)), lf=eInOutC(P(t,36.6,37.6));
+  lg.style.opacity=lk*.96; lg.style.transform=`translateY(${(1-lk)*20 - lf*20}px) scale(${1+lf*.12})`;
+  $('fade').style.opacity=Math.max(1-eOutC(P(t,0,.15)), eInOutS(P(t,END-.5,END)));
 }
 window.renderAt=renderAt;
 window.END=END;

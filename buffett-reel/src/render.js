@@ -27,13 +27,15 @@ const root = path.resolve(__dirname, '..');
     await browser.close(); return;
   }
 
-  const out = path.join(root, 'output', 'video_noaudio.mp4');
+  // opzionale: node render.js video <frameIniziale> <frameFinale> <file>  (render a blocchi in parallelo)
+  const out = process.argv[5] ? path.resolve(process.argv[5]) : path.join(root, 'output', 'video_noaudio.mp4');
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'png', '-i', '-',
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-level', '4.1',
     '-r', String(FPS), out], { stdio: ['pipe', 'inherit', 'inherit'] });
   const N = Math.round(END * FPS);
   const t0 = Date.now();
-  for (let f = 0; f < N; f++) {
+  const F0 = process.argv[3] ? parseInt(process.argv[3]) : 0, F1 = process.argv[4] ? Math.min(parseInt(process.argv[4]), N) : N;
+  for (let f = F0; f < F1; f++) {
     await page.evaluate(t => window.renderAt(t), f / FPS);
     const buf = await page.screenshot({ type: 'png' });
     if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));

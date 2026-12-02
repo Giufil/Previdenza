@@ -12,7 +12,7 @@ Effetti sincronizzati letti da cues.json.
 import numpy as np, wave, json, os
 
 SR = 48000
-DUR = 32.4
+DUR = 41.4
 N = int(SR * DUR)
 rng = np.random.default_rng(11)
 BEAT = 0.6
@@ -129,13 +129,16 @@ CH = {  # basso, voicing piano, voicing archi
     'Bm': ('B1', ['D4', 'F#4', 'B4', 'C#5'], ['B2', 'F#3', 'D4', 'F#4']),
     'G':  ('G1', ['D4', 'G4', 'B4', 'A4'], ['G2', 'D3', 'B3', 'D4']),
 }
-sections = [(0.0, 2.4, 'D', 'intro'), (2.4, 1.2, 'A', 'intro')]
-t0 = 3.6
-for c in ['D', 'A', 'Bm', 'G', 'D', 'A']:
-    d = min(BAR, 16.8 - t0); sections.append((t0, d, c, 'groove')); t0 += d
-for c in ['Bm', 'G', 'D']:
-    sections.append((t0, BAR, c, 'break')); t0 += BAR
-sections += [(24.0, BAR, 'G', 'build'), (26.4, 1.8, 'A', 'build'), (28.2, 4.2, 'D', 'final')]
+# timeline (s): intro 0-4.2 | groove 4.2-21.6 | breakdown 21.6-30.6 | build 30.6-36.0 | finale 36.0-41.4
+sections = [(0.0, 2.4, 'D', 'intro'), (2.4, 1.8, 'A', 'intro')]
+t0 = 4.2
+prog = ['D', 'A', 'Bm', 'G']
+i = 0
+while t0 < 21.6 - 1e-6:
+    d = min(BAR, 21.6 - t0); sections.append((t0, d, prog[i % 4], 'groove')); t0 += d; i += 1
+for c, d in [('Bm', BAR), ('G', BAR), ('D', BAR), ('A', 1.8)]:
+    sections.append((t0, d, c, 'break')); t0 += d
+sections += [(30.6, BAR, 'G', 'build'), (33.0, 3.0, 'A', 'build'), (36.0, 5.4, 'D', 'final')]
 
 for start, dur, ch, part in sections:
     b, pv, sv = CH[ch]
@@ -162,21 +165,23 @@ for start, dur, ch, part in sections:
         low.add(bass(hz(m(b)), dur * 0.9, 0.6), start)
     elif part == 'final':
         for k, n in enumerate(['D3', 'A3', 'D4', 'F#4', 'A4', 'D5']):
-            keys.add(piano(hz(m(n)), 3.6, 0.6, 1.2), start + k * 0.03, -0.4 + 0.16 * k)
-            pads.add(strings(hz(m(n)), 3.2, att=0.25, rel=1.2, cutoff=3200), start, 0, 1.2)
-        low.add(bass(hz(m('D1')), 3.0, 1.2), start)
+            keys.add(piano(hz(m(n)), 4.6, 0.6, 1.2), start + k * 0.03, -0.4 + 0.16 * k)
+            pads.add(strings(hz(m(n)), 4.2, att=0.25, rel=1.2, cutoff=3200), start, 0, 1.2)
+        low.add(bass(hz(m('D1')), 4.0, 1.2), start)
 
-mel = [
-    (3.6, 'F#5', .9), (4.5, 'E5', .3), (4.8, 'D5', .6), (5.4, 'A5', .6),
-    (6.0, 'E5', .9), (6.9, 'C#5', .3), (7.2, 'E5', .6), (7.8, 'A5', .6),
-    (8.4, 'F#5', .9), (9.3, 'E5', .3), (9.6, 'D5', .6), (10.2, 'C#5', .6),
-    (10.8, 'D5', .6), (11.4, 'B4', .6), (12.0, 'D5', .6), (12.6, 'E5', .6),
-    (13.2, 'F#5', .9), (14.1, 'A5', .3), (14.4, 'B5', .6), (15.0, 'A5', .6),
-    (15.6, 'E5', .6), (16.2, 'C#5', .6),
-    (24.0, 'B4', .6), (24.6, 'D5', .6), (25.2, 'G5', .6), (25.8, 'F#5', .6),
-    (26.4, 'E5', .6), (27.0, 'A5', .6), (27.6, 'C#6', .6),
-    (28.2, 'D6', 2.4),
+motif = [  # 4 battute (D A Bm G), tempi relativi
+    (0.0, 'F#5', .9), (0.9, 'E5', .3), (1.2, 'D5', .6), (1.8, 'A5', .6),
+    (2.4, 'E5', .9), (3.3, 'C#5', .3), (3.6, 'E5', .6), (4.2, 'A5', .6),
+    (4.8, 'F#5', .9), (5.7, 'E5', .3), (6.0, 'D5', .6), (6.6, 'C#5', .6),
+    (7.2, 'D5', .6), (7.8, 'B4', .6), (8.4, 'D5', .6), (9.0, 'E5', .6),
 ]
+mel = []
+for rep, base in enumerate([4.2, 13.8]):
+    for t, n, d in motif:
+        if base + t < 21.3:
+            mel.append((base + t, n if rep == 0 else n.replace('5', '6') if n in ('F#5', 'A5') and t in (0.0, 4.8) else n, d))
+mel += [(30.6, 'B4', .6), (31.2, 'D5', .6), (31.8, 'G5', .6), (32.4, 'F#5', .6),
+        (33.0, 'E5', .6), (33.6, 'A5', .6), (34.2, 'C#6', .6), (34.8, 'E6', 1.2), (36.0, 'D6', 3.0)]
 for t, n, d in mel:
     keys.add(piano(hz(m(n)), d, 0.62, 1.3), t, 0.25)
 
@@ -193,15 +198,15 @@ def groove_drums(a, b, intensity=1.0):
         t += BEAT; i += 1
 
 
-groove_drums(3.6, 16.8)
-groove_drums(24.0, 26.4, 0.9)
+groove_drums(4.2, 21.6)
+groove_drums(30.6, 34.2, 0.9)
 for j in range(24):  # rullante crescente
-    drums.add(clap(0.25 + 0.75 * j / 24), 26.4 + j * (1.8 / 24), 0.1 * ((j % 2) * 2 - 1))
-drums.add(kick(1.2), 28.2); drums.add(crash(1.0), 28.2, -0.2); drums.add(crash(0.8), 3.6, 0.2)
-for tt in (29.4, 30.6):
-    drums.add(kick(0.7), tt)
-t = 16.8
-while t < 24.0:
+    drums.add(clap(0.25 + 0.75 * j / 24), 34.2 + j * (1.8 / 24), 0.1 * ((j % 2) * 2 - 1))
+drums.add(kick(1.2), 36.0); drums.add(crash(1.0), 36.0, -0.2); drums.add(crash(0.8), 4.2, 0.2)
+for tt in (37.2, 38.4, 39.6):
+    drums.add(kick(0.6), tt)
+t = 21.6
+while t < 30.6:
     drums.add(hat(0.35), t, 0.3); t += BEAT
 
 
@@ -248,7 +253,7 @@ for c in json.load(open(os.path.join(os.path.dirname(__file__), 'cues.json'))):
 mixL = reverb(keys.L, 2.0, .28) + reverb(pads.L, 2.6, .35) + low.L * 0.9 + reverb(drums.L, 1.2, .12) * 0.8 + reverb(fx.L, 1.8, .25) * 0.7
 mixR = reverb(keys.R, 2.1, .28) + reverb(pads.R, 2.7, .35) + low.R * 0.9 + reverb(drums.R, 1.3, .12) * 0.8 + reverb(fx.R, 1.9, .25) * 0.7
 t = np.arange(N) / SR
-fade = np.clip((DUR - t) / 1.4, 0, 1) ** 1.3 * np.clip(t / 0.03, 0, 1)
+fade = np.clip((DUR - t) / 2.0, 0, 1) ** 1.3 * np.clip(t / 0.03, 0, 1)
 mixL *= fade; mixR *= fade
 pk = max(np.abs(mixL).max(), np.abs(mixR).max())
 mixL = np.tanh(mixL / pk * 1.1) / np.tanh(1.1) * 0.9

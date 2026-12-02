@@ -1,6 +1,6 @@
 # Warren Buffett – Un'eredità che non smetterà di crescere
 
-Reel celebrativo Instagram · 1080×1920 (9:16) · 30 fps · H.264 + AAC · 32,4 s
+Reel celebrativo Instagram · 1080×1920 (9:16) · 30 fps · H.264 + AAC · 41,4 s
 
 **File finale:** `output/buffett_memorial_reel.mp4`
 
@@ -27,21 +27,22 @@ ffmpeg -i output/video_noaudio.mp4 -i audio/soundtrack.wav \
 node src/render.js stills 4.4 8.8      # anteprime di singoli fotogrammi
 ```
 
-## Storyboard realizzato (v3: stile celebrativo, testi in italiano)
+## Storyboard realizzato (v4: tempi di lettura più lunghi e logo)
 
 | Tempo | Scena | Contenuto |
 |---|---|---|
-| 0,0–3,6 s | Apertura | Flash di luce e raggi dorati dietro la testa. Compaiono "L'ORACOLO DI OMAHA", WARREN BUFFETT e 1930 – 2026 |
-| 3,6–7,2 s | Scheda A | Uno degli uomini più ricchi al mondo: **$158 miliardi**, costruiti investendo nel valore |
-| 7,2–10,2 s | Scheda B | Berkshire Hathaway: **oltre $1.000 miliardi** di valore in Borsa. Nel 1965 era una fabbrica tessile in difficoltà |
-| 10,2–13,8 s | Scheda C | **19,9% contro 10,4%**: rendimento medio annuo 1965–2024, con grafico |
-| 13,8–16,8 s | Scheda D | **Oltre $60 miliardi** donati in beneficenza e il 99% della ricchezza promesso alla filantropia |
-| 16,8–20,4 s | Citazione 1 | "Il **prezzo** è quello che paghi. Il **valore** è quello che ottieni." |
-| 20,4–24,0 s | Citazione 2 | "Il nostro periodo di possesso preferito? **Per sempre**." |
-| 24,0–28,2 s | Il tempo | "Prima azione? A 11 anni." Curva dell'interesse composto, disegnata dietro il soggetto, e "Il **tempo** è il più grande alleato di chi investe." |
-| 28,2–32,4 s | Finale | "Grazie per tutto quello che ci hai insegnato." e la dedica |
+| 0,0–4,2 s | Apertura | L'ORACOLO DI OMAHA, WARREN BUFFETT, 1930 – 2026 |
+| 4,2–8,4 s | Scheda A | Uno degli uomini più ricchi al mondo: **$158 miliardi** |
+| 8,4–12,6 s | Scheda B | Berkshire Hathaway: **oltre $1.000 miliardi**. Nel 1965 era una fabbrica tessile |
+| 12,6–17,4 s | Scheda C | **1.000 $ investiti nel 1965** valevano nel 2024: Berkshire **≈ 54 milioni $** contro S&P 500, cioè "il mercato", **≈ 380 mila $**. Barre comparative e la frase "Oltre 140 volte di più" |
+| 17,4–21,6 s | Scheda D | **Oltre $60 miliardi** donati e il 99% della ricchezza promesso alla filantropia |
+| 21,6–26,4 s | Citazione 1 | "Il **prezzo** è quello che paghi. Il **valore** è quello che ottieni." |
+| 26,4–30,6 s | Citazione 2 | "Il nostro periodo di possesso preferito? **Per sempre**." |
+| 30,6–36,0 s | Il tempo | "Prima azione? A 11 anni." Curva dell'interesse composto e "Il **tempo** è il più grande alleato di chi investe." |
+| 36,0–41,4 s | Finale | "Grazie per tutto quello che ci hai insegnato." e la dedica |
 
-La musica è originale, a 100 BPM in Re maggiore. Ogni cambio di scena cade su un battito. Durante le citazioni la batteria si ferma per favorire la lettura.
+- Il logo "Giulio Filieri · Financial Advisor · Fineco" è sempre visibile in basso e si ingrandisce leggermente nel finale. È stato convertito in bianco su sfondo trasparente: il file è `assets/logo/logo_white.png`, l'originale è `logo_original.png`.
+- Tutte le cifre usano numeri allineati (*lining figures*). Le cifre "old-style" di Playfair Display sembravano tagliate.
 
 ## Fonti, licenze e verifiche
 
@@ -58,6 +59,7 @@ La musica è originale, a 100 BPM in Re maggiore. Ogni cambio di scena cade su u
   - **$158 miliardi:** patrimonio stimato da Forbes e Bloomberg al 1° dicembre 2026. Altre stime vanno da $157,8 a $162 miliardi. Al momento del decesso era tra le 10 persone più ricche al mondo; alcune fonti lo indicano all'8° posto.
   - **Oltre $1.000 miliardi:** Berkshire ha superato i 1.000 miliardi il 28 agosto 2024, prima società USA non tecnologica a farlo (Fortune). Nell'agosto 2026 valeva circa 1.100 miliardi (companiesmarketcap).
   - **Oltre $60 miliardi** donati dal 2006 (Fortune, AP). L'impegno a destinare oltre il 99% della sua ricchezza alla filantropia è del Giving Pledge del 2010.
+  - **Scheda C:** i valori sono calcolati dai rendimenti medi annui su 60 anni: 1.000 × 1,199^60 ≈ 53,6 milioni e 1.000 × 1,104^60 ≈ 379 mila, quindi circa 141 volte. Sono coerenti con i guadagni complessivi riportati per la lettera 2024 (+5.502.284% e +39.054%, cioè circa 140 volte).
   - **Prima azione a 11 anni:** fatto biografico ampiamente documentato (3 azioni Cities Service, 1942).
 - **Dati:** il guadagno composto annuo del valore di mercato per azione, 1965–2024, è 19,9% per Berkshire e 10,4% per l'S&P 500, secondo la lettera agli azionisti Berkshire del 2024. Il dato è riportato da più fonti secondarie; la lettera originale non era raggiungibile dall'ambiente di lavoro. Le curve del grafico sono illustrative e usano un tasso medio costante.
 - **Curva dell'interesse composto:** esempio matematico, non un dato storico. 1,1^10 = 2,59; 1,1^20 = 6,73; 1,1^30 = 17,45; 1,1^40 = 45,26.
