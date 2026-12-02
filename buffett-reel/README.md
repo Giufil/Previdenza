@@ -20,9 +20,9 @@ Reel celebrativo Instagram · 1080×1920 (9:16) · 30 fps · H.264 + AAC · 41,4
 ```bash
 python3 src/make_cutout.py             # -> assets/photo/buffett_ku_cutout.png
 python3 src/make_audio.py              # -> audio/soundtrack.wav
-node src/render.js video               # -> output/video_noaudio.mp4
+node src/render.js video               # -> output/video_noaudio.mp4  (oppure ./src/render_parallel.sh, 3 blocchi in parallelo)
 ffmpeg -i output/video_noaudio.mp4 -i audio/soundtrack.wav \
-  -af "volume=-0.6dB" -c:v copy -c:a aac -b:a 256k -ar 48000 \
+  -af "volume=-0.7dB" -c:v copy -c:a aac -b:a 256k -ar 48000 \
   -shortest -movflags +faststart output/buffett_memorial_reel.mp4
 node src/render.js stills 4.4 8.8      # anteprime di singoli fotogrammi
 ```
