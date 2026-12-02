@@ -47,7 +47,7 @@ export const KaraokeCaptions: React.FC = () => {
           const spoken = t >= w.s - LEAD;
           const pop = interpolate(t, [w.s - LEAD, w.s - LEAD + 0.12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
           const color = active ? C.gold : w.k && spoken ? C.gold : C.white;
-          const base = w.k ? 68 : 58;
+          const base = w.k ? (w.t.includes(" ") ? 52 : 68) : 58; // long keywords (e.g. "Berkshire Hathaway") shrink to keep max 2 lines
           return (
             <span
               key={i}
@@ -59,7 +59,7 @@ export const KaraokeCaptions: React.FC = () => {
                 lineHeight: 1.18,
                 color,
                 opacity: spoken ? 1 : 0.55,
-                transform: `scale(${active ? 1 + 0.07 * pop : 1})`,
+                transform: `scale(${active ? 1 + (w.t.includes(" ") ? 0.02 : 0.07) * pop : 1})`,
                 transformOrigin: "50% 70%",
                 textShadow: "0 3px 0 rgba(0,0,0,0.55), 0 0 22px rgba(0,0,0,0.75)",
                 WebkitTextStroke: "1.5px rgba(0,0,0,0.35)",

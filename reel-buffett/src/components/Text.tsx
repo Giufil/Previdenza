@@ -22,7 +22,7 @@ export const KineticTitle: React.FC<{
   align?: "center" | "left";
   scrim?: boolean;
   zone?: "band" | "top";
-}> = ({ lines, start, end, top, align = "center", scrim = true, zone = "band" }) => {
+}> = ({ lines, start, end, top, align = "center", scrim = false, zone = "band" }) => {
   const y = top ?? (zone === "band" ? BAND.top + 10 : 250);
   const t = useOrigT();
   if (t < start - 0.05 || t > end + 0.05) return null;
@@ -72,7 +72,7 @@ export const KineticTitle: React.FC<{
                         fontSize: l.size ?? 64,
                         letterSpacing: l.tracking ?? (l.font === "serif" ? "0.01em" : "0.02em"),
                         color: l.color ?? C.white,
-                        textShadow: "0 4px 24px rgba(0,0,0,0.55)",
+                        textShadow: "0 2px 6px rgba(0,0,0,0.85), 0 0 22px rgba(0,0,0,0.55)",
                       }}
                     >
                       {w}
@@ -134,10 +134,9 @@ export const BigStat: React.FC<{
   const s = 0.9 + 0.1 * prog(t, start, start + 0.5);
   return (
     <AbsoluteFill style={{ opacity: o }}>
-      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.55) 50%, rgba(0,0,0,0.6) 100%)" }} />
       <div style={{ position: "absolute", top, width: "100%", textAlign: "center", transform: `scale(${s})` }}>
         {pre ? (
-          <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 36, letterSpacing: "0.3em", color: C.white, marginBottom: 4 }}>{pre}</div>
+          <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 36, letterSpacing: "0.3em", color: C.white, marginBottom: 4, textShadow: "0 2px 6px rgba(0,0,0,0.85)" }}>{pre}</div>
         ) : null}
         <div
           style={{
@@ -146,7 +145,7 @@ export const BigStat: React.FC<{
             fontSize: size,
             lineHeight: 1,
             color: C.gold,
-            textShadow: "0 8px 40px rgba(0,0,0,0.6)",
+            textShadow: "0 3px 8px rgba(0,0,0,0.85), 0 0 30px rgba(0,0,0,0.6)",
             fontVariantNumeric: "tabular-nums",
           }}
         >
@@ -154,7 +153,7 @@ export const BigStat: React.FC<{
           <span style={{ fontSize: size * 0.45, marginLeft: 12 }}>{suffix}</span>
         </div>
         {caption ? (
-          <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 30, letterSpacing: "0.12em", color: C.white, marginTop: 14, opacity: prog(t, countB - 0.3, countB + 0.2) }}>
+          <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 30, letterSpacing: "0.12em", color: C.white, marginTop: 14, textShadow: "0 2px 6px rgba(0,0,0,0.85)", opacity: prog(t, countB - 0.3, countB + 0.2) }}>
             {caption}
           </div>
         ) : null}
@@ -180,7 +179,7 @@ export const NameReveal: React.FC<{ text: string; at: number; size?: number; col
           color,
           opacity: p,
           filter: `blur(${(1 - p) * 10}px)`,
-          textShadow: "0 6px 30px rgba(0,0,0,0.55)",
+          textShadow: "0 3px 8px rgba(0,0,0,0.8), 0 0 28px rgba(0,0,0,0.5)",
           WebkitMaskImage: `linear-gradient(100deg, rgba(0,0,0,1) ${sweep - 20}%, rgba(0,0,0,0.75) ${sweep}%, rgba(0,0,0,1) ${sweep + 20}%)`,
           whiteSpace: "nowrap",
         }}

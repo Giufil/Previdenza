@@ -20,12 +20,11 @@ const DarkBg: React.FC<{ grid?: boolean }> = ({ grid }) => (
   </AbsoluteFill>
 );
 
-const BandScrim: React.FC = () => (
-  <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.55) 50%, rgba(0,0,0,0.62) 100%)" }} />
-);
+// Text drawn directly on the talking head: no darkening layer, only a tight shadow behind the letters
+const TS = "0 2px 6px rgba(0,0,0,0.85), 0 0 22px rgba(0,0,0,0.55)";
 
 const Kicker: React.FC<{ text: string; o: number; top: number; color?: string }> = ({ text, o, top, color = C.white }) => (
-  <div style={{ position: "absolute", top, width: "100%", textAlign: "center", fontFamily: SANS, fontWeight: 700, fontSize: 30, letterSpacing: "0.32em", color, opacity: o }}>
+  <div style={{ position: "absolute", top, width: "100%", textAlign: "center", fontFamily: SANS, fontWeight: 700, fontSize: 30, letterSpacing: "0.32em", color, opacity: o, textShadow: TS }}>
     {text}
   </div>
 );
@@ -38,7 +37,6 @@ export const HookTitle: React.FC<{ start: number; end: number }> = ({ start, end
   const med = prog(t, 0.55, 1.1);
   return (
     <AbsoluteFill style={{ opacity: o }}>
-      <BandScrim />
       <div style={{ position: "absolute", top: BAND.top - 20, width: "100%", textAlign: "center" }}>
         <div
           style={{
@@ -55,11 +53,11 @@ export const HookTitle: React.FC<{ start: number; end: number }> = ({ start, end
         >
           <Img src={staticFile("img/buffett_selectusa_2015.jpg")} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "48% 28%", filter: "grayscale(1) contrast(1.08)" }} />
         </div>
-        <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 32, letterSpacing: "0.4em", color: C.white, opacity: prog(t, start + 0.05, start + 0.45) }}>CI HA LASCIATO</div>
+        <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 32, letterSpacing: "0.4em", color: C.white, textShadow: TS, opacity: prog(t, start + 0.05, start + 0.45) }}>CI HA LASCIATO</div>
         <div style={{ marginTop: 4 }}>
           <NameReveal text="WARREN BUFFETT" at={0.85} size={100} />
         </div>
-        <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 30, letterSpacing: "0.3em", color: C.white, marginTop: 6, opacity: prog(t, 1.35, 1.8) }}>1930 – 2026</div>
+        <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 30, letterSpacing: "0.3em", color: C.white, marginTop: 6, textShadow: TS, opacity: prog(t, 1.35, 1.8) }}>1930 – 2026</div>
       </div>
     </AbsoluteFill>
   );
@@ -115,8 +113,6 @@ export const MapScene: React.FC<{ start: number; end: number; omahaAt: number; n
 };
 
 /* ------------------------------------------------------------------ BERKSHIRE PORTFOLIO INFOGRAPHIC */
-type Holding = { name: string; note: string; hl?: number };
-type Group = { title: string; sub: string; at: number; items: Holding[]; icon: React.ReactNode };
 
 const IconRail: React.FC = () => (
   <svg width="54" height="54" viewBox="0 0 64 64" fill="none" stroke={C.gold} strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round">
@@ -143,101 +139,78 @@ export const PortfolioScene: React.FC<{ start: number; end: number; cokeAt: numb
   const t = useOrigT();
   if (t < start || t >= end) return null;
   const o = env(t, start, end, fadeIn, fadeOut);
-  const groups: Group[] = [
-    {
-      title: "INTERE AZIENDE",
-      sub: "acquistate al 100%",
-      at: 32.1,
-      icon: <IconRail />,
-      items: [
-        { name: "BNSF Railway", note: "ferrovie · 2010" },
-        { name: "See's Candies", note: "dolciumi · 1972" },
-        { name: "Dairy Queen", note: "ristorazione · 1998" },
-        { name: "Duracell", note: "batterie · 2016" },
-      ],
-    },
-    {
-      title: "QUOTE IN GRANDI SOCIETÀ",
-      sub: "partecipazioni in Borsa",
-      at: 33.7,
-      icon: <IconPie />,
-      items: [
-        { name: "Coca-Cola", note: "dal 1988", hl: cokeAt },
-        { name: "American Express", note: "carte di pagamento" },
-        { name: "Bank of America", note: "banca" },
-        { name: "Apple", note: "dal 2016" },
-      ],
-    },
-    {
-      title: "ASSICURAZIONI",
-      sub: "il motore della liquidità",
-      at: 35.2,
-      icon: <IconShield />,
-      items: [
-        { name: "GEICO", note: "auto · 100% dal 1996" },
-        { name: "National Indemnity", note: "1967" },
-        { name: "General Re", note: "riassicurazione · 1998" },
-      ],
-    },
+  // holding structure: Berkshire at the top, three branches revealed with the voice
+  const cols: { title: string[]; at: number; icon: React.ReactNode; items: { name: string; year: string; hl?: number }[] }[] = [
+    { title: ["AZIENDE", "INTERE"], at: 32.1, icon: <IconRail />, items: [{ name: "BNSF", year: "2010" }, { name: "See's Candies", year: "1972" }, { name: "Dairy Queen", year: "1998" }] },
+    { title: ["QUOTE IN", "SOCIETÀ"], at: 33.7, icon: <IconPie />, items: [{ name: "Coca-Cola", year: "1988", hl: cokeAt }, { name: "Bank of America", year: "2011" }, { name: "Apple", year: "2016" }] },
+    { title: ["ASSICU-", "RAZIONI"], at: 35.2, icon: <IconShield />, items: [{ name: "GEICO", year: "1996" }, { name: "National Indemnity", year: "1967" }, { name: "General Re", year: "1998" }] },
   ];
+  const colW = 316;
+  const gap = 20;
+  const x0 = (1080 - (3 * colW + 2 * gap)) / 2;
+  const cx = (i: number) => x0 + i * (colW + gap) + colW / 2;
+  const rootY = 350;
+  const busY = 560;
+  const top = prog(t, start, start + 0.5);
   return (
     <AbsoluteFill style={{ opacity: o }}>
-      <DarkBg grid />
-      <div style={{ position: "absolute", top: 250, width: "100%", textAlign: "center" }}>
-        <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 28, letterSpacing: "0.32em", color: C.white, opacity: prog(t, start, start + 0.4) }}>CON I PROFITTI COMPRA</div>
-        <NameReveal text="Il portafoglio di Berkshire" at={start + 0.1} size={66} />
+      <DarkBg />
+      {/* root */}
+      <div style={{ position: "absolute", top: rootY - 60, left: 190, right: 190, height: 140, borderRadius: 24, border: `2px solid ${C.gold}`, background: "rgba(227,194,129,0.1)", textAlign: "center", opacity: top, transform: `scale(${0.92 + 0.08 * top})` }}>
+        <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 22, letterSpacing: "0.3em", color: C.white, marginTop: 22 }}>CON I PROFITTI DI</div>
+        <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 54, color: C.gold, lineHeight: 1.15 }}>Berkshire Hathaway</div>
       </div>
-      <div style={{ position: "absolute", top: 410, left: 60, right: 60, display: "flex", flexDirection: "column", gap: 22 }}>
-        {groups.map((g, gi) => {
-          const p = prog(t, g.at, g.at + 0.5);
+      <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0 }}>
+        <line x1={540} x2={540} y1={rootY + 80} y2={rootY + 80 + (busY - rootY - 80) * prog(t, start + 0.4, start + 0.8)} stroke={C.gold} strokeWidth={3} />
+        {cols.map((c, i) => {
+          const p = prog(t, c.at - 0.35, c.at + 0.1);
+          const x = cx(i);
           return (
-            <div
-              key={gi}
-              style={{
-                opacity: 0.15 + 0.85 * p,
-                transform: `translateY(${(1 - p) * 30}px)`,
-                background: "rgba(22,22,25,0.9)",
-                border: `1.5px solid ${p > 0.5 ? "rgba(227,194,129,0.6)" : "rgba(255,255,255,0.12)"}`,
-                borderRadius: 22,
-                padding: "20px 24px 22px",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: 18, marginBottom: 14 }}>
-                {g.icon}
-                <div>
-                  <div style={{ fontFamily: SANS, fontWeight: 900, fontSize: 36, color: C.gold, letterSpacing: "0.03em" }}>{g.title}</div>
-                  <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 22, color: C.grey }}>{g.sub}</div>
-                </div>
-              </div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-                {g.items.map((it, ii) => {
-                  const ip = prog(t, g.at + 0.15 + ii * 0.12, g.at + 0.5 + ii * 0.12);
-                  const hl = it.hl ? prog(t, it.hl - 0.1, it.hl + 0.3) : 0;
-                  return (
-                    <div
-                      key={ii}
-                      style={{
-                        opacity: ip,
-                        transform: `scale(${0.9 + 0.1 * ip + 0.05 * hl})`,
-                        background: hl > 0 ? `rgba(227,194,129,${0.2 * hl})` : "rgba(255,255,255,0.05)",
-                        border: `1px solid ${hl > 0.3 ? C.gold : "rgba(255,255,255,0.14)"}`,
-                        borderRadius: 14,
-                        padding: "10px 16px",
-                        minWidth: 205,
-                      }}
-                    >
-                      <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 28, color: C.white }}>{it.name}</div>
-                      <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 19, color: C.grey }}>{it.note}</div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+            <g key={i} opacity={p > 0 ? 1 : 0}>
+              <line x1={540} y1={busY} x2={540 + (x - 540) * p} y2={busY} stroke={C.gold} strokeWidth={3} />
+              {p >= 1 ? <line x1={x} y1={busY} x2={x} y2={busY + 40} stroke={C.gold} strokeWidth={3} /> : null}
+            </g>
           );
         })}
-      </div>
-      <div style={{ position: "absolute", top: 1245, width: "100%", textAlign: "center", fontFamily: SANS, fontWeight: 500, fontSize: 17, color: "rgba(255,255,255,0.5)" }}>
-        Selezione di partecipazioni storiche di Berkshire Hathaway (anno di acquisizione)
+      </svg>
+      {cols.map((c, i) => {
+        const p = prog(t, c.at, c.at + 0.45);
+        return (
+          <div key={i} style={{ position: "absolute", left: cx(i) - colW / 2, top: busY + 40, width: colW, opacity: p, transform: `translateY(${(1 - p) * 30}px)` }}>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "22px 0 20px", borderRadius: 20, background: "#1a1a1d", border: "1.5px solid rgba(227,194,129,0.55)" }}>
+              {c.icon}
+              {c.title.map((l, k) => (
+                <div key={k} style={{ fontFamily: SANS, fontWeight: 900, fontSize: 34, lineHeight: 1.0, color: C.gold, letterSpacing: "0.04em" }}>{l}</div>
+              ))}
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 18 }}>
+              {c.items.map((it, k) => {
+                const ip = prog(t, c.at + 0.25 + k * 0.15, c.at + 0.6 + k * 0.15);
+                const hl = it.hl ? prog(t, it.hl - 0.15, it.hl + 0.25) : 0;
+                return (
+                  <div
+                    key={k}
+                    style={{
+                      opacity: ip,
+                      transform: `translateX(${(1 - ip) * 20}px) scale(${1 + 0.05 * hl})`,
+                      borderRadius: 16,
+                      padding: "22px 12px",
+                      background: hl > 0 ? `rgba(227,194,129,${0.25 * hl})` : "rgba(255,255,255,0.06)",
+                      border: `1px solid ${hl > 0.3 ? C.gold : "rgba(255,255,255,0.12)"}`,
+                      textAlign: "center",
+                    }}
+                  >
+                    <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: it.name.length > 14 ? 27 : 33, color: C.white, lineHeight: 1.15 }}>{it.name}</div>
+                    <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 30, color: C.gold, marginTop: 4 }}>{it.year}</div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+      <div style={{ position: "absolute", top: 1240, width: "100%", textAlign: "center", fontFamily: SANS, fontWeight: 500, fontSize: 17, color: "rgba(255,255,255,0.5)" }}>
+        Selezione di partecipazioni Berkshire: anno di acquisizione (aziende) o del primo investimento (quote)
       </div>
     </AbsoluteFill>
   );
@@ -307,14 +280,13 @@ export const YearRange: React.FC<{ start: number; end: number; aAt: number; bAt:
   const top = BAND.top + 20;
   return (
     <AbsoluteFill style={{ opacity: o }}>
-      <BandScrim />
       <Kicker text="IL RISULTATO" o={1} top={top} />
       <div style={{ position: "absolute", top: top + 60, left: 110, right: 110, height: 200 }}>
-        <div style={{ position: "absolute", left: 0, top: 0, fontFamily: SERIF, fontWeight: 700, fontSize: 84, color: C.gold, opacity: prog(t, aAt - 0.1, aAt + 0.3) }}>1965</div>
-        <div style={{ position: "absolute", right: 0, top: 0, fontFamily: SERIF, fontWeight: 700, fontSize: 84, color: C.gold, opacity: prog(t, bAt - 0.2, bAt + 0.2) }}>2024</div>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 125, height: 2, background: "rgba(255,255,255,0.25)" }} />
+        <div style={{ position: "absolute", left: 0, top: 0, fontFamily: SERIF, fontWeight: 700, fontSize: 84, color: C.gold, textShadow: TS, opacity: prog(t, aAt - 0.1, aAt + 0.3) }}>1965</div>
+        <div style={{ position: "absolute", right: 0, top: 0, fontFamily: SERIF, fontWeight: 700, fontSize: 84, color: C.gold, textShadow: TS, opacity: prog(t, bAt - 0.2, bAt + 0.2) }}>2024</div>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 125, height: 3, background: "rgba(255,255,255,0.5)", boxShadow: "0 0 8px rgba(0,0,0,0.6)" }} />
         <div style={{ position: "absolute", left: 0, top: 124, width: `${line * 100}%`, height: 4, background: C.gold, borderRadius: 2 }} />
-        <div style={{ position: "absolute", left: `calc(${line * 100}% - 70px)`, top: 140, width: 140, textAlign: "center", fontFamily: SANS, fontWeight: 700, fontSize: 30, color: C.white, opacity: line > 0.02 && line < 0.98 ? 1 : 0 }}>
+        <div style={{ position: "absolute", left: `calc(${line * 100}% - 70px)`, top: 140, width: 140, textAlign: "center", fontFamily: SANS, fontWeight: 700, fontSize: 30, color: C.white, textShadow: TS, opacity: line > 0.02 && line < 0.98 ? 1 : 0 }}>
           {years}
         </div>
       </div>
@@ -331,12 +303,9 @@ const YEARS = 60;
 const CAPITAL = 1000;
 export const brkEnd = CAPITAL * Math.pow(1 + BRK, YEARS);
 export const spxEnd = CAPITAL * Math.pow(1 + SPX, YEARS);
-const eur = (v: number) =>
-  v >= 1e6
-    ? `${(v / 1e6).toLocaleString("it-IT", { maximumFractionDigits: 1 })} mln €`
-    : v >= 1e3 && v < 1e6 && v % 1000 !== 0
-      ? `${Math.round(v / 1000).toLocaleString("it-IT")} mila €`
-      : `${v.toLocaleString("it-IT")} €`;
+const eurAxis = (k: number) => ["1.000 €", "10.000 €", "100.000 €", "1 mln €", "10 mln €", "100 mln €"][k - 3];
+const fmtBig = (v: number) =>
+  v >= 1e6 ? `${(v / 1e6).toLocaleString("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} mln €` : `${Math.round(v / 1000).toLocaleString("it-IT")} mila €`;
 
 export const ChartScene: React.FC<
   { start: number; end: number; brkDraw: [number, number]; spxDraw: [number, number]; brkCount: [number, number]; spxCount: [number, number]; doubleAt: number; sixtyAt: number } & Fades
@@ -344,19 +313,19 @@ export const ChartScene: React.FC<
   const t = useOrigT();
   if (t < start || t >= end) return null;
   const o = env(t, start, end, fadeIn, fadeOut);
-  const cx = 150;
-  const cw = 800;
-  const cy = 600;
-  const ch = 390;
-  const minLog = 3; // 1.000 €
-  const maxLog = 8; // 100 mln €
+  const cx = 200;
+  const cw = 760;
+  const cy = 380;
+  const ch = 370;
+  const minLog = 3;
+  const maxLog = 8;
   const X = (yr: number) => cx + (yr / YEARS) * cw;
   const Y = (v: number) => cy + ch - ((Math.log10(v) - minLog) / (maxLog - minLog)) * ch;
   const path = (r: number, p: number) => {
     const n = Math.max(1, Math.round(YEARS * p));
     let d = `M${X(0)},${Y(CAPITAL)}`;
     for (let i = 1; i <= n; i++) d += ` L${X(i)},${Y(CAPITAL * Math.pow(1 + r, i))}`;
-    return { d, x: X(n), y: Y(CAPITAL * Math.pow(1 + r, n)) };
+    return { d, x: X(n), y: Y(CAPITAL * Math.pow(1 + r, n)), v: CAPITAL * Math.pow(1 + r, n) };
   };
   const pb = prog(t, brkDraw[0], brkDraw[1], easeInOut);
   const ps = prog(t, spxDraw[0], spxDraw[1], easeInOut);
@@ -364,66 +333,69 @@ export const ChartScene: React.FC<
   const s = path(SPX, ps);
   const brkPct = interpolate(t, brkCount, [0, 19.9], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: easeOut });
   const spxPct = interpolate(t, spxCount, [0, 10.4], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: easeOut });
-  const fmt = (v: number) => v.toLocaleString("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const pct = (v: number) => v.toLocaleString("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const big = prog(t, doubleAt, doubleAt + 0.45);
   const sixty = prog(t, sixtyAt, sixtyAt + 0.45);
-  const statBox = (label: string, value: string, color: string, appear: number) => (
-    <div style={{ flex: 1, opacity: appear, transform: `translateY(${(1 - appear) * 30}px)` }}>
-      <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 24, letterSpacing: "0.12em", color: C.white }}>{label}</div>
-      <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 92, lineHeight: 1.05, color, fontVariantNumeric: "tabular-nums" }}>+{value}%</div>
-      <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 21, color: C.grey }}>rendimento medio annuo</div>
+  const startP = prog(t, start + 0.1, start + 0.6);
+  const result = (label: string, rate: string, value: number, color: string, appear: number, done: number, bg: string) => (
+    <div style={{ flex: 1, opacity: appear, transform: `translateY(${(1 - appear) * 30}px)`, borderRadius: 22, padding: "16px 18px 18px", background: bg, border: `2px solid ${color}`, textAlign: "center" }}>
+      <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 24, letterSpacing: "0.08em", color: C.white }}>{label}</div>
+      <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 22, color: C.grey, marginTop: 2 }}>+{rate}% l'anno</div>
+      <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 20, color: C.grey, marginTop: 10, letterSpacing: "0.1em" }}>NEL 2024</div>
+      <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 58, lineHeight: 1.1, color, fontVariantNumeric: "tabular-nums", transform: `scale(${0.9 + 0.1 * done})` }}>≈ {fmtBig(value)}</div>
     </div>
   );
   return (
     <AbsoluteFill style={{ opacity: o }}>
       <DarkBg grid />
-      <div style={{ position: "absolute", top: 240, width: "100%", textAlign: "center", fontFamily: SANS, fontWeight: 800, fontSize: 32, letterSpacing: "0.1em", color: C.gold }}>
-        1.000 € INVESTITI NEL 1965
-      </div>
-      <div style={{ position: "absolute", top: 300, left: 110, right: 90, display: "flex", gap: 30 }}>
-        {statBox("BERKSHIRE HATHAWAY", fmt(brkPct), C.gold, prog(t, start + 0.1, start + 0.5))}
-        {statBox("S&P 500", fmt(spxPct), C.white, prog(t, spxDraw[0] - 0.3, spxDraw[0] + 0.2))}
+      {/* initial investment, made explicit */}
+      <div style={{ position: "absolute", top: 232, width: "100%", display: "flex", justifyContent: "center", opacity: startP, transform: `scale(${0.9 + 0.1 * startP})` }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 18, padding: "12px 30px", borderRadius: 999, background: C.gold }}>
+          <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 64, lineHeight: 1, color: C.black }}>1.000 €</div>
+          <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 26, lineHeight: 1.1, color: C.black, textAlign: "left" }}>
+            INVESTITI
+            <br />
+            NEL 1965
+          </div>
+        </div>
       </div>
       <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0 }}>
         {[3, 4, 5, 6, 7, 8].map((k) => (
           <g key={k}>
-            <line x1={cx} x2={cx + cw} y1={Y(Math.pow(10, k))} y2={Y(Math.pow(10, k))} stroke="rgba(255,255,255,0.1)" strokeWidth={1} />
-            <text x={cx - 12} y={Y(Math.pow(10, k)) + 7} fill={C.grey} fontFamily={SANS} fontWeight={600} fontSize={19} textAnchor="end">
-              {eur(Math.pow(10, k))}
+            <line x1={cx} x2={cx + cw} y1={Y(Math.pow(10, k))} y2={Y(Math.pow(10, k))} stroke="rgba(255,255,255,0.12)" strokeWidth={1} />
+            <text x={cx - 14} y={Y(Math.pow(10, k)) + 7} fill={k === 3 ? C.gold : C.grey} fontFamily={SANS} fontWeight={k === 3 ? 800 : 600} fontSize={20} textAnchor="end">
+              {eurAxis(k)}
             </text>
           </g>
         ))}
-        <path d={s.d} fill="none" stroke="rgba(255,255,255,0.85)" strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
+        <path d={s.d} fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
         <path d={b.d} fill="none" stroke={C.gold} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" style={{ filter: "drop-shadow(0 0 10px rgba(227,194,129,0.6))" }} />
-        {pb > 0 ? <circle cx={b.x} cy={b.y} r={11} fill={C.gold} /> : null}
-        {ps > 0 ? <circle cx={s.x} cy={s.y} r={9} fill={C.white} /> : null}
-        <text x={cx} y={cy + ch + 36} fill={C.grey} fontFamily={SANS} fontWeight={600} fontSize={21}>1965</text>
-        <text x={cx + cw} y={cy + ch + 36} fill={C.grey} fontFamily={SANS} fontWeight={600} fontSize={21} textAnchor="end">2024</text>
-        {pb > 0.98 ? (
-          <text x={b.x - 16} y={b.y - 22} fill={C.gold} fontFamily={SANS} fontWeight={800} fontSize={30} textAnchor="end" opacity={prog(t, brkDraw[1] - 0.1, brkDraw[1] + 0.3)}>
-            ≈ {eur(Math.round(brkEnd / 1e5) * 1e5)}
-          </text>
-        ) : null}
-        {ps > 0.98 ? (
-          <text x={s.x} y={s.y + 58} fill={C.white} fontFamily={SANS} fontWeight={800} fontSize={30} textAnchor="end" opacity={prog(t, spxDraw[1] - 0.1, spxDraw[1] + 0.3)}>
-            ≈ {Math.round(spxEnd / 1000).toLocaleString("it-IT")} mila €
-          </text>
-        ) : null}
+        {/* start point */}
+        <circle cx={X(0)} cy={Y(CAPITAL)} r={14 * startP} fill={C.gold} stroke={C.black} strokeWidth={3} />
+        {pb > 0 ? <circle cx={b.x} cy={b.y} r={12} fill={C.gold} /> : null}
+        {ps > 0 ? <circle cx={s.x} cy={s.y} r={10} fill={C.white} /> : null}
+        <text x={cx} y={cy + ch + 34} fill={C.grey} fontFamily={SANS} fontWeight={700} fontSize={22}>1965</text>
+        <text x={cx + cw} y={cy + ch + 34} fill={C.grey} fontFamily={SANS} fontWeight={700} fontSize={22} textAnchor="end">2024</text>
       </svg>
-      <div style={{ position: "absolute", top: cy + ch + 52, left: 100, right: 100, fontFamily: SANS, fontWeight: 500, fontSize: 17, lineHeight: 1.35, color: "rgba(255,255,255,0.55)", textAlign: "center" }}>
-        Simulazione: 1.000 € ai rendimenti medi annui composti 1965-2024 (scala logaritmica), senza cambio valuta, tasse e costi.
-        Non è l'andamento storico anno per anno. Fonte: Berkshire Hathaway, lettera agli azionisti 2024 (S&P 500 con dividendi).
+      {/* final values: large, in boxes */}
+      <div style={{ position: "absolute", top: 815, left: 60, right: 60, display: "flex", gap: 22 }}>
+        {result("BERKSHIRE", pct(brkPct), b.v, C.gold, prog(t, brkDraw[0], brkDraw[0] + 0.4), prog(t, brkDraw[1] - 0.2, brkDraw[1] + 0.3), "rgba(227,194,129,0.12)")}
+        {result("S&P 500", pct(spxPct), ps > 0 ? s.v : CAPITAL, C.white, prog(t, spxDraw[0] - 0.2, spxDraw[0] + 0.2), prog(t, spxDraw[1] - 0.2, spxDraw[1] + 0.3), "rgba(255,255,255,0.06)")}
       </div>
-      <div style={{ position: "absolute", top: 1115, width: "100%", textAlign: "center" }}>
-        <div style={{ fontFamily: SANS, fontWeight: 900, fontSize: 64, color: C.white, opacity: big, transform: `scale(${0.85 + 0.15 * big})` }}>QUASI IL DOPPIO.</div>
-        <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 54, color: C.gold, opacity: sixty, transform: `translateY(${(1 - sixty) * 20}px)` }}>Per sessant'anni.</div>
+      <div style={{ position: "absolute", top: 1030, width: "100%", textAlign: "center" }}>
+        <div style={{ fontFamily: SANS, fontWeight: 900, fontSize: 50, color: C.white, opacity: big, transform: `scale(${0.85 + 0.15 * big})` }}>RENDIMENTO QUASI DOPPIO.</div>
+        <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 44, color: C.gold, opacity: sixty, transform: `translateY(${(1 - sixty) * 20}px)` }}>Per sessant'anni.</div>
+      </div>
+      <div style={{ position: "absolute", top: 1160, left: 90, right: 90, fontFamily: SANS, fontWeight: 500, fontSize: 15, lineHeight: 1.3, color: "rgba(255,255,255,0.5)", textAlign: "center" }}>
+        Simulazione ai rendimenti medi annui composti 1965-2024 (scala logaritmica), senza cambio, tasse e costi; non è l'andamento anno per anno.
+        Fonte: Berkshire Hathaway, lettera agli azionisti 2024 (S&P 500 con dividendi).
       </div>
     </AbsoluteFill>
   );
 };
 
 /* ------------------------------------------------------------------ LESSON HEADER (compact, torso band) */
-export const LessonHeader: React.FC<{ n: string; title: string[]; start: number; end: number; titleAt?: number; withScrim?: boolean }> = ({ n, title, start, end, titleAt, withScrim = true }) => {
+export const LessonHeader: React.FC<{ n: string; title: string[]; start: number; end: number; titleAt?: number; withScrim?: boolean }> = ({ n, title, start, end, titleAt, withScrim = false }) => {
   const t = useOrigT();
   if (t < start || t >= end) return null;
   const o = env(t, start, end, 0.15, 0.3);
@@ -431,18 +403,17 @@ export const LessonHeader: React.FC<{ n: string; title: string[]; start: number;
   const ta = titleAt ?? start + 0.2;
   return (
     <AbsoluteFill style={{ opacity: o }}>
-      {withScrim ? <BandScrim /> : null}
       <div style={{ position: "absolute", top: BAND.top, left: 70, right: 60, display: "flex", alignItems: "center", gap: 26 }}>
-        <div style={{ textAlign: "center", opacity: num, transform: `scale(${1.2 - 0.2 * num})` }}>
-          <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 20, letterSpacing: "0.4em", color: C.white }}>LEZIONE</div>
-          <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 118, lineHeight: 1, color: C.gold }}>{n}</div>
+        <div style={{ textAlign: "center", opacity: num, transform: `scale(${1.2 - 0.2 * num})`, background: "rgba(11,11,12,0.55)", borderRadius: 18, padding: "10px 16px 4px" }}>
+          <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 20, letterSpacing: "0.4em", color: C.white, textShadow: TS }}>LEZIONE</div>
+          <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 118, lineHeight: 1, color: C.gold, textShadow: TS }}>{n}</div>
         </div>
         <div style={{ width: 3, alignSelf: "stretch", background: C.gold, opacity: num, margin: "10px 0" }} />
         <div>
           {title.map((line, i) => {
             const p = prog(t, ta + i * 0.12, ta + 0.5 + i * 0.12);
             return (
-              <div key={i} style={{ fontFamily: SANS, fontWeight: 900, fontSize: 46, lineHeight: 1.1, color: C.white, opacity: p, transform: `translateX(${(1 - p) * 30}px)`, textShadow: "0 4px 24px rgba(0,0,0,0.6)" }}>
+              <div key={i} style={{ fontFamily: SANS, fontWeight: 900, fontSize: 46, lineHeight: 1.1, color: C.white, opacity: p, transform: `translateX(${(1 - p) * 30}px)`, textShadow: TS }}>
                 {line}
               </div>
             );
@@ -763,6 +734,39 @@ export const EndCard: React.FC<{ start: number; end: number }> = ({ start, end }
           Foto: Mark Hirschey, CC BY-SA 2.0 (Wikimedia Commons)
         </div>
       </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+
+/* ------------------------------------------------------------------ CLOSING: the four rules recap (covers the last sentence) */
+export const RulesRecap: React.FC<{ start: number; end: number; rulesAt: number; missionAt: number } & Fades> = ({ start, end, rulesAt, missionAt, fadeIn = 0.3, fadeOut = 0.3 }) => {
+  const t = useOrigT();
+  if (t < start || t >= end) return null;
+  const o = env(t, start, end, fadeIn, fadeOut);
+  const rules = ["Investi solo in ciò che capisci", "Il prezzo non è il valore", "Prudente quando gli altri sono avidi", "La pazienza viene premiata"];
+  const m = prog(t, missionAt, missionAt + 0.5);
+  return (
+    <AbsoluteFill style={{ opacity: o }}>
+      <DarkBg />
+      <div style={{ position: "absolute", top: 250, width: "100%", textAlign: "center" }}>
+        <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 30, letterSpacing: "0.4em", color: C.white, opacity: prog(t, start, start + 0.4) }}>LE SUE REGOLE</div>
+        <NameReveal text="restano." at={start + 0.1} size={96} />
+      </div>
+      <div style={{ position: "absolute", top: 470, left: 90, right: 90, display: "flex", flexDirection: "column", gap: 20 }}>
+        {rules.map((r, i) => {
+          const p = prog(t, rulesAt + i * 0.35, rulesAt + 0.45 + i * 0.35);
+          return (
+            <div key={i} style={{ display: "flex", alignItems: "center", gap: 24, opacity: p, transform: `translateX(${(1 - p) * 40}px)`, padding: "16px 22px", borderRadius: 18, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(227,194,129,0.35)" }}>
+              <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 52, color: C.gold, width: 70 }}>{String(i + 1).padStart(2, "0")}</div>
+              <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 32, color: C.white, lineHeight: 1.15 }}>{r}</div>
+            </div>
+          );
+        })}
+      </div>
+      <div style={{ position: "absolute", top: 1050, left: 80, right: 80, textAlign: "center", opacity: m, transform: `translateY(${(1 - m) * 20}px)` }}>
+        <div style={{ margin: "0 auto 22px", width: 260, height: 3, background: `linear-gradient(90deg, transparent, ${C.gold}, transparent)` }} />
+        <div style={{ fontFamily: SERIF, fontStyle: "italic", fontWeight: 600, fontSize: 44, color: C.gold, lineHeight: 1.25 }}>nelle scelte di chi si affida a me</div>
+      </div>
     </AbsoluteFill>
   );
 };

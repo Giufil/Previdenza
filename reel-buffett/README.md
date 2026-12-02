@@ -1,4 +1,4 @@
-# Reel "Warren Buffett" – progetto sorgente (v2)
+# Reel "Warren Buffett" – progetto sorgente (v3)
 
 Montaggio programmatico in [Remotion](https://www.remotion.dev) (React). 1080×1920, 30 fps, ~105,6 s.
 
@@ -13,7 +13,7 @@ Montaggio programmatico in [Remotion](https://www.remotion.dev) (React). 1080×1
 | `src/data/captions.ts` | Testo e tempi parola per parola (Whisper + correzioni manuali + verifica con VAD) |
 | `src/components/Graphics.tsx` | Mappa, portafoglio Berkshire, interesse composto, grafico 1.000 € (19,9% vs 10,4%), lezioni, curva di mercato, trasferimento impazienti→pazienti, quadro incorniciato, end card |
 | `audio/compose.py` | Colonna sonora originale ed effetti sonori sintetizzati, mappati sul montaggio tramite `edl.json` |
-| `audio/mix.sh` | Mix finale: voce trattata + musica in ducking + SFX, −14 LUFS / −1,5 dBTP |
+| `audio/mix.sh` | Mix finale: voce trattata + effetti sonori (senza musica di sottofondo dalla v3), −14 LUFS / −1,5 dBTP |
 | `tools/build_edl.py`, `tools/apply_edl.py` | Generano i tagli e il video/voce montati |
 | `CREDITS.md` | Autori e licenze di tutte le immagini |
 
