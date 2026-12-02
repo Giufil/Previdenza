@@ -69,6 +69,16 @@ alpha = np.where(fg_sure, 1.0, np.where(bg_sure, 0.0, alpha))
 alpha = np.asarray(Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.0))).astype(np.float32) / 255
 alpha = np.where(fg_sure, 1.0, alpha)
 band = ~fg_sure & ~bg_sure
+# guancia/profilo sotto gli occhiali: pelle (rosa, rosso >> verde) contro tenda (oliva, rosso ~ verde)
+r_, g_ = rgb[..., 0], rgb[..., 1]
+a_skin = np.clip(((r_ - g_) - 0.09) / 0.05, 0, 1)
+near = np.asarray(m.filter(ImageFilter.MaxFilter(41)).filter(ImageFilter.GaussianBlur(4))).astype(np.float32) / 255
+a_skin = a_skin * near
+a_skin = np.asarray(Image.fromarray((a_skin * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.GaussianBlur(1.2))).astype(np.float32) / 255
+cheek = (xx > 893) & (xx < 995) & (yy > 560) & (yy < 838)
+cw = np.asarray(Image.fromarray((cheek * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(6))).astype(np.float32) / 255
+alpha = cw * a_skin + (1 - cw) * alpha
+
 # giacca sotto il mento: il matting cromatico vi apriva un buco -> pieno sotto la linea della spalla
 suit = (xx > 835) & (xx < 1010) & (yy < 920) & (yy > 846 + (xx - 850) * 0.10)
 sw = np.asarray(Image.fromarray((suit * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.5))).astype(np.float32) / 255

@@ -263,3 +263,14 @@ out = os.path.join(os.path.dirname(__file__), '..', 'audio', 'soundtrack.wav')
 with wave.open(out, 'wb') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
 print('ok', out)
+
+# ----------------------------------------------------------------- SOLO EFFETTI (senza musica)
+# Per chi aggiunge una propria musica: tick, whoosh, chime e impatti sincronizzati, a -6 dBFS di picco.
+fl = reverb(fx.L, 1.8, .25) * fade; fr = reverb(fx.R, 1.9, .25) * fade
+pk = max(np.abs(fl).max(), np.abs(fr).max())
+fl = fl / pk * 0.5; fr = fr / pk * 0.5
+pcm = (np.stack([fl, fr], 1) * 32767).astype(np.int16)
+out2 = os.path.join(os.path.dirname(__file__), '..', 'audio', 'sfx_only.wav')
+with wave.open(out2, 'wb') as w:
+    w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes(pcm.tobytes())
+print('ok', out2)
