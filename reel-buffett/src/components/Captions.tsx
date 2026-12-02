@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, interpolate } from "remotion";
 import { CAPTION_PAGES } from "../data/captions";
-import { C, CAPTION_BOTTOM, SANS, useOrigT } from "../theme";
+import { C, CAPTION_BOTTOM, SANS, WIDE, useOrigT, useWide } from "../theme";
 
 /** Time ranges where captions are intentionally hidden (title already says it / painting must stay clean) */
 export const CAPTION_MUTES: [number, number][] = [
@@ -14,6 +14,7 @@ const LEAD = 0.06;
 
 export const KaraokeCaptions: React.FC = () => {
   const t = useOrigT();
+  const wide = useWide();
   if (CAPTION_MUTES.some(([a, b]) => t >= a && t < b)) return null;
   // Show a page from its first word until the next page starts (max 0.6s after its last word)
   const idx = CAPTION_PAGES.findIndex((p, i) => {
@@ -29,9 +30,9 @@ export const KaraokeCaptions: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          left: 110,
-          right: 110,
-          bottom: CAPTION_BOTTOM,
+          left: wide ? WIDE.panelW + 50 : 110,
+          right: wide ? 50 : 110,
+          bottom: wide ? 70 : CAPTION_BOTTOM,
           display: "flex",
           flexWrap: "wrap",
           justifyContent: "center",

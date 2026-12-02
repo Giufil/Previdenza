@@ -22,7 +22,7 @@ import {
   Versus,
   YearRange,
 } from "./components/Graphics";
-import { C, FPS, TALK_END_S } from "./theme";
+import { BAND, C, FPS, SANS, TALK_END_S, WIDE, prog, useOrigT, useWide } from "./theme";
 
 /**
  * All times are seconds on the ORIGINAL take; the edit (cuts + speed-ups) is applied through
@@ -35,28 +35,91 @@ import { C, FPS, TALK_END_S } from "./theme";
  */
 const PF = 0.22; // PhotoFull default fade-in
 
+/*
+ * 16:9 (YouTube) mapping. Every graphic is designed on the 1080x1920 canvas; in the wide version
+ *  - <B> (torso-band overlays) is scaled into the right panel,
+ *  - <F> (full-screen graphics) is scaled into the left panel (its backdrop bleeds over the whole frame),
+ *  - photos (PhotoFull) and the end card are laid out natively at 1920x1080.
+ * In the 9:16 version both wrappers are transparent.
+ */
+const BS = 0.85;
+const B: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const wide = useWide();
+  if (!wide) return <>{children}</>;
+  const x = WIDE.panelW + (WIDE.W - WIDE.panelW - 1080 * BS) / 2;
+  const y = 230 - BAND.top * BS;
+  return <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, transformOrigin: "0 0", transform: `translate(${x}px, ${y}px) scale(${BS})` }}>{children}</div>;
+};
+const FS = 0.88;
+const F: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const wide = useWide();
+  if (!wide) return <>{children}</>;
+  const x = (WIDE.panelW - 1080 * FS) / 2;
+  const y = (WIDE.H - 1100 * FS) / 2 - 200 * FS; // content region of the vertical design: y 200..1300
+  return <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, transformOrigin: "0 0", transform: `translate(${x}px, ${y}px) scale(${FS})` }}>{children}</div>;
+};
+
+/** 16:9 only: right panel backdrop, chapter label and divider */
+const CHAPTERS: [number, string][] = [
+  [0, "IL LIBRO"],
+  [13.4, "L'ORACOLO DI OMAHA"],
+  [23.7, "BERKSHIRE HATHAWAY"],
+  [65.0, "LE 4 LEZIONI"],
+  [68.6, "LEZIONE 01"],
+  [76.4, "LEZIONE 02"],
+  [82.0, "LEZIONE 03"],
+  [90.3, "LEZIONE 04"],
+  [103.4, "IL RICORDO"],
+];
+const WideBackdrop: React.FC = () => (
+  <AbsoluteFill style={{ background: `radial-gradient(70% 90% at 75% 40%, #1b1c20 0%, ${C.black} 75%)` }} />
+);
+const WideChrome: React.FC = () => {
+  const t = useOrigT();
+  const i = CHAPTERS.reduce((k, [a], j) => (t >= a ? j : k), 0);
+  const p = prog(t, CHAPTERS[i][0], CHAPTERS[i][0] + 0.5);
+  if (t >= 111.0) return null;
+  return (
+    <>
+      <div style={{ position: "absolute", left: WIDE.panelW, top: 0, width: 2, height: WIDE.H, background: `linear-gradient(180deg, transparent, ${C.gold}66, transparent)` }} />
+      <div style={{ position: "absolute", left: WIDE.panelW + 60, top: 70, display: "flex", alignItems: "center", gap: 16, opacity: p }}>
+        <div style={{ width: 40, height: 3, background: C.gold }} />
+        <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 24, letterSpacing: "0.3em", color: C.gold }}>{CHAPTERS[i][1]}</div>
+      </div>
+    </>
+  );
+};
+
 export const Reel: React.FC = () => {
+  const wide = useWide();
   return (
     <AbsoluteFill style={{ backgroundColor: C.black }}>
+      {wide ? <WideBackdrop /> : null}
       {/* ===== BASE: edited take, re-framed */}
       <Sequence name="Video" durationInFrames={Math.round(TALK_END_S * FPS)}>
         <Talk />
       </Sequence>
+      {wide ? <WideChrome /> : null}
 
       {/* ===== SCENA 1 · HOOK */}
+      <B>
       <HookTitle start={0} end={2.35} />
+      </B>
 
       {/* ===== SCENA 2 · IL LIBRO */}
+      <B>
       <KineticTitle
         start={3.65}
         end={6.0}
-        zone="top"
-        top={235}
+        zone={wide ? "band" : "top"}
+        top={wide ? undefined : 235}
         lines={[
           { text: "IL PRIMO LIBRO", at: 3.75, size: 66 },
           { text: "che ho comprato", at: 4.75, size: 60, font: "serif", italic: true, color: C.gold, weight: 600 },
         ]}
       />
+      </B>
+      <B>
       <KineticTitle
         start={7.45}
         end={9.4}
@@ -65,6 +128,8 @@ export const Reel: React.FC = () => {
           { text: "Robert G. Hagstrom", at: 7.8, size: 34, weight: 600 },
         ]}
       />
+      </B>
+      <B>
       <KineticTitle
         start={10.0}
         end={13.25}
@@ -73,8 +138,10 @@ export const Reel: React.FC = () => {
           { text: "che ho ricevuto leggendolo", at: 11.7, size: 48, font: "serif", italic: true, weight: 600, color: C.gold },
         ]}
       />
+      </B>
 
       {/* ===== SCENA 3 · L'ORACOLO DI OMAHA */}
+      <B>
       <PhotoCard
         src="img/buffett_yearbook_1947.jpg"
         start={14.75}
@@ -85,6 +152,7 @@ export const Reel: React.FC = () => {
         sub="annuario scolastico"
         filter="sepia(0.35) contrast(1.05)"
       />
+      </B>
       <PhotoFull
         src="img/bh_meeting_2025.jpg"
         start={16.3}
@@ -107,7 +175,9 @@ export const Reel: React.FC = () => {
           ]}
         />
       </PhotoFull>
+      <F>
       <MapScene start={18.35} end={21.25 + PF} fadeOut={0} omahaAt={19.2} nebraskaAt={20.06} />
+      </F>
       <PhotoFull
         src="img/omaha_skyline.jpg"
         start={21.25}
@@ -119,7 +189,9 @@ export const Reel: React.FC = () => {
       />
 
       {/* ===== SCENA 4 · BERKSHIRE HATHAWAY */}
+      <B>
       <BigStat start={23.75} end={25.75} from={1930} to={1965} countA={23.8} countB={25.0} grouping={false} pre="NEL" caption="UN'AZIENDA TESSILE IN CRISI" />
+      </B>
       <PhotoFull
         src="img/berkshire_fine_spinning_1944.jpg"
         start={25.7}
@@ -169,7 +241,9 @@ export const Reel: React.FC = () => {
           ]}
         />
       </PhotoFull>
+      <F>
       <PortfolioScene start={31.0} end={36.3 + PF} fadeOut={0} cokeAt={36.0} />
+      </F>
       <PhotoFull
         src="img/cocacola_bottle.jpg"
         start={36.3}
@@ -191,6 +265,7 @@ export const Reel: React.FC = () => {
         pan={{ fromScale: 1.04, toScale: 1.1, fromY: 20, toY: -10 }}
         darken={0.15}
       />
+      <B>
       <KineticTitle
         start={39.4}
         end={41.55}
@@ -199,8 +274,14 @@ export const Reel: React.FC = () => {
           { text: "li reinveste", at: 41.0, size: 62, font: "serif", italic: true, weight: 600, color: C.gold },
         ]}
       />
+      </B>
+      <F>
       <CompoundScene start={41.5} end={44.4} beats={[43.3, 43.86]} />
+      </F>
+      <B>
       <YearRange start={44.35} end={48.7} aAt={45.56} bAt={47.48} />
+      </B>
+      <F>
       <ChartScene
         start={48.6}
         end={61.3}
@@ -211,9 +292,13 @@ export const Reel: React.FC = () => {
         doubleAt={58.0}
         sixtyAt={59.5}
       />
+      </F>
+      <B>
       <BigStat start={61.25} end={65.15} pre="OGGI VALE OLTRE" from={0} to={1000} countA={62.4} countB={64.3} suffix="MILIARDI $" caption="BERKSHIRE HATHAWAY" size={140} />
+      </B>
 
       {/* ===== SCENA 5 · LE QUATTRO LEZIONI */}
+      <B>
       <KineticTitle
         start={65.1}
         end={67.0}
@@ -222,6 +307,8 @@ export const Reel: React.FC = () => {
           { text: "che ho appreso dal suo libro", at: 66.3, size: 42, font: "serif", italic: true, weight: 600 },
         ]}
       />
+      </B>
+      <B>
       <PhotoCard
         src="img/buffett_munger_2007.jpg"
         start={66.9}
@@ -232,27 +319,38 @@ export const Reel: React.FC = () => {
         sub="assemblea Berkshire Hathaway, 2007"
         credit="Foto: TEDizen, CC BY 2.0"
       />
+      </B>
 
       {/* LEZIONE 01 */}
+      <B>
       <LessonHeader n="01" title={["NON INVESTIRE IN", "CIÒ CHE NON CAPISCI"]} start={68.6} end={76.4} titleAt={69.0} />
+      </B>
+      <B>
       <Versus
         start={72.0}
         end={76.4}
         left={{ title: "INVESTIRE", sub: "sai cosa compri", icon: <IconBook />, at: 72.1 }}
         right={{ title: "SCOMMETTERE", sub: "speri che vada bene", icon: <IconDice />, at: 72.9, glowAt: 75.38, glowColor: C.red }}
       />
+      </B>
 
       {/* LEZIONE 02 */}
+      <B>
       <LessonHeader n="02" title={["IL PREZZO", "NON È IL VALORE"]} start={76.4} end={81.62} titleAt={76.8} />
+      </B>
+      <B>
       <Versus
         start={76.95}
         end={81.62}
         left={{ title: "PREZZO", sub: "quello che paghi", icon: <IconTag />, at: 77.06, dimAt: 80.5 }}
         right={{ title: "VALORE", sub: "quello che ottieni", icon: <IconBuilding />, at: 78.2, glowAt: 78.2 }}
       />
+      </B>
 
       {/* LEZIONE 03 (the watch glance 81.62–82.0 is cut in the EDL) */}
+      <B>
       <LessonHeader n="03" title={["PRUDENTE QUANDO", "GLI ALTRI SONO AVIDI"]} start={82.0} end={83.95} titleAt={82.3} />
+      </B>
       <PhotoFull
         src="img/nyse_2008.jpg"
         start={83.75}
@@ -275,10 +373,15 @@ export const Reel: React.FC = () => {
           ]}
         />
       </PhotoFull>
+      <F>
       <MarketCurve start={86.5} end={90.35 + 0.3} fadeOut={0} fearAt={87.7} oppAt={88.6} />
+      </F>
 
       {/* LEZIONE 04 · LA PAZIENZA: money flows from the impatient to the patient */}
+      <F>
       <PatienceScene start={90.35} end={96.0} flowA={91.4} flowB={94.9} impAt={93.36} patAt={94.88} />
+      </F>
+      <B>
       <KineticTitle
         start={96.05}
         end={99.35}
@@ -287,7 +390,10 @@ export const Reel: React.FC = () => {
           { text: "più grande", at: 97.3, size: 68, font: "serif", italic: true, weight: 600, color: C.gold },
         ]}
       />
+      </B>
+      <F>
       <PaintingScene start={99.3} end={103.45 + PF} fadeOut={0} />
+      </F>
 
       {/* ===== SCENA 6 · IL RICORDO */}
       <PhotoFull
@@ -299,6 +405,7 @@ export const Reel: React.FC = () => {
         pan={{ fromScale: 1.0, toScale: 1.06 }}
         darken={0.1}
       />
+      <B>
       <KineticTitle
         start={105.6}
         end={109.2}
@@ -307,6 +414,7 @@ export const Reel: React.FC = () => {
           { text: "restano.", at: 106.3, size: 88, font: "serif", italic: true, weight: 600, color: C.gold },
         ]}
       />
+      </B>
       <EndCard start={111.1} end={115.0} />
 
       {/* ===== CAPTIONS (always on, including over the painting) */}

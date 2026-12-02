@@ -39,3 +39,9 @@ python3 audio/compose.py audio/out && audio/mix.sh voce_montata.wav
 ffmpeg -i video.mp4 -i audio/out/final_mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 320k -shortest reel.mp4
 ```
 `remotion.config.ts` punta al Chromium dell'ambiente cloud; su un altro computer rimuovere la riga `setBrowserExecutable`.
+
+## Altri formati
+| Formato | Come si ottiene |
+|---|---|
+| **YouTube 16:9** (1920×1080) | `npx remotion render ReelBuffettWide video_16x9.mp4 --muted --crf=14` + stesso mix audio. Stessa timeline: il video a sinistra (pannello 960 px), titoli e sottotitoli a destra; grafiche a tutto schermo ridimensionate nel pannello sinistro, foto e end card impaginate in orizzontale (`LayoutCtx` in `src/theme.ts`, wrapper `B`/`F` in `src/Reel.tsx`) |
+| **LinkedIn 4:5** (1080×1350) | ritaglio del master 9:16: `ffmpeg -i master.mp4 -vf "crop=1080:1350:0:190" -c:v libx264 -crf 18 -c:a aac -b:a 256k linkedin_4x5.mp4` |

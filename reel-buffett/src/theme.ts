@@ -94,3 +94,11 @@ export const env = (t: number, start: number, end: number, fadeIn = 0.25, fadeOu
   );
 
 export const between = (t: number, a: number, b: number) => t >= a && t < b;
+
+// ---------- Layout variants: "v" = 9:16 reel (Instagram / LinkedIn crop), "h" = 16:9 (YouTube)
+import { createContext, useContext } from "react";
+export type LayoutMode = "v" | "h";
+export const LayoutCtx = createContext<LayoutMode>("v");
+export const useWide = () => useContext(LayoutCtx) === "h";
+// 16:9 geometry: talking head in a left panel, titles + captions in the right panel
+export const WIDE = { W: 1920, H: 1080, panelW: 960 };

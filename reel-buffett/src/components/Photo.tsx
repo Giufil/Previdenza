@@ -1,12 +1,14 @@
 import React from "react";
 import { AbsoluteFill, Img, interpolate, staticFile } from "remotion";
-import { BAND, C, SANS, env, prog, easeOut, useOrigT } from "../theme";
+import { BAND, C, SANS, env, prog, easeOut, useOrigT, useWide } from "../theme";
 
 type Pan = { fromScale?: number; toScale?: number; fromX?: number; toX?: number; fromY?: number; toY?: number };
 
 /** Editorial label: gold bar + uppercase text */
-export const Label: React.FC<{ text: string; sub?: string; opacity: number; top?: number; left?: number }> = ({ text, sub, opacity, top = 1150, left = 80 }) => (
-  <div style={{ position: "absolute", top, left, right: 80, opacity, display: "flex", gap: 18, alignItems: "stretch" }}>
+export const Label: React.FC<{ text: string; sub?: string; opacity: number; top?: number; left?: number }> = ({ text, sub, opacity, top, left = 80 }) => {
+  const wide = useWide();
+  return (
+  <div style={{ position: "absolute", top: top ?? (wide ? 860 : 1150), left: wide ? 60 : left, right: wide ? 1000 : 80, opacity, display: "flex", gap: 18, alignItems: "stretch" }}>
     <div style={{ width: 6, background: C.gold, borderRadius: 3 }} />
     <div>
       <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: 32, letterSpacing: "0.14em", color: C.white, textShadow: "0 2px 12px rgba(0,0,0,0.8)" }}>{text}</div>
@@ -15,28 +17,33 @@ export const Label: React.FC<{ text: string; sub?: string; opacity: number; top?
       ) : null}
     </div>
   </div>
-);
+  );
+};
 
 /** Photo credit: small, top-right, below the Instagram top bar */
-export const Credit: React.FC<{ text: string; opacity: number }> = ({ text, opacity }) => (
+export const Credit: React.FC<{ text: string; opacity: number; inBand?: boolean }> = ({ text, opacity, inBand }) => {
+  const wide = useWide();
+  return (
   <div
     style={{
       position: "absolute",
-      right: 40,
-      top: 226,
+      right: wide && inBand ? 0 : 40,
+      left: wide && inBand ? 0 : undefined,
+      top: wide ? (inBand ? BAND.bottom + 6 : 24) : 226,
       opacity: opacity * 0.8,
       fontFamily: SANS,
       fontWeight: 500,
       fontSize: 17,
       color: "rgba(255,255,255,0.9)",
       textShadow: "0 1px 6px rgba(0,0,0,0.95)",
-      maxWidth: 640,
-      textAlign: "right",
+      maxWidth: wide && inBand ? undefined : 640,
+      textAlign: wide && inBand ? "center" : "right",
     }}
   >
     {text}
   </div>
-);
+  );
+};
 
 /**
  * Full-screen archival photo with slow Ken Burns motion.
@@ -141,7 +148,7 @@ export const PhotoCard: React.FC<{
           </div>
         ) : null}
       </div>
-      {credit ? <Credit text={credit} opacity={prog(t, start + 0.3, start + 0.7)} /> : null}
+      {credit ? <Credit text={credit} opacity={prog(t, start + 0.3, start + 0.7)} inBand /> : null}
     </AbsoluteFill>
   );
 };

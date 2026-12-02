@@ -1,13 +1,18 @@
 import React from "react";
 import { AbsoluteFill, Img, interpolate, staticFile } from "remotion";
-import { BAND, C, SANS, SERIF, env, prog, easeOut, easeInOut, useOrigT } from "../theme";
+import { BAND, C, SANS, SERIF, WIDE, env, prog, easeOut, easeInOut, useOrigT, useWide } from "../theme";
 import { OMAHA, US_H, US_STATES, US_W } from "../data/usmap";
 import { NameReveal } from "./Text";
 
 type Fades = { fadeIn?: number; fadeOut?: number };
 
-const DarkBg: React.FC<{ grid?: boolean }> = ({ grid }) => (
-  <AbsoluteFill style={{ background: `radial-gradient(120% 80% at 50% 35%, #1d1e22 0%, ${C.black} 70%)` }}>
+/** In the 16:9 version graphics are drawn on a scaled "stage": the backdrop then bleeds far beyond it
+ *  so it fills the whole frame without visible edges. */
+const bleed = (wide: boolean): React.CSSProperties => (wide ? { position: "absolute", left: -3000, right: -3000, top: -3000, bottom: -3000, width: "auto", height: "auto" } : {});
+const DarkBg: React.FC<{ grid?: boolean }> = ({ grid }) => {
+  const wide = useWide();
+  return (
+  <AbsoluteFill style={{ background: wide ? C.black : `radial-gradient(120% 80% at 50% 35%, #1d1e22 0%, ${C.black} 70%)`, ...bleed(wide) }}>
     {grid ? (
       <AbsoluteFill
         style={{
@@ -18,7 +23,8 @@ const DarkBg: React.FC<{ grid?: boolean }> = ({ grid }) => (
       />
     ) : null}
   </AbsoluteFill>
-);
+  );
+};
 
 // Text drawn directly on the talking head: no darkening layer, only a tight shadow behind the letters
 const TS = "0 2px 6px rgba(0,0,0,0.85), 0 0 22px rgba(0,0,0,0.55)";
@@ -673,6 +679,7 @@ export const PatienceScene: React.FC<{ start: number; end: number; flowA: number
 /* ------------------------------------------------------------------ THE OFFICE PAINTING (framed, smaller, captions stay visible) */
 export const PaintingScene: React.FC<{ start: number; end: number } & Fades> = ({ start, end, fadeIn = 0.45, fadeOut = 0.4 }) => {
   const t = useOrigT();
+  const wide = useWide();
   if (t < start || t >= end) return null;
   const o = env(t, start, end, fadeIn, fadeOut);
   const p = interpolate(t, [start, end], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: easeInOut });
@@ -681,8 +688,9 @@ export const PaintingScene: React.FC<{ start: number; end: number } & Fades> = (
   const frame = 30;
   const top = 250;
   return (
-    <AbsoluteFill style={{ opacity: o, backgroundColor: C.black }}>
+    <AbsoluteFill style={{ opacity: o }}>
       {/* warm, softly lit wall */}
+      <AbsoluteFill style={{ backgroundColor: "#0d0c0b", ...bleed(wide) }} />
       <AbsoluteFill style={{ background: "radial-gradient(70% 55% at 50% 38%, #3a3631 0%, #1c1a18 55%, #0d0c0b 100%)" }} />
       <div
         style={{
@@ -713,10 +721,34 @@ export const PaintingScene: React.FC<{ start: number; end: number } & Fades> = (
 /* ------------------------------------------------------------------ END CARD */
 export const EndCard: React.FC<{ start: number; end: number }> = ({ start, end }) => {
   const t = useOrigT();
+  const wide = useWide();
   if (t < start) return null;
   const o = prog(t, start, start + 0.6, easeInOut);
   const out = 1 - prog(t, end - 0.9, end, easeInOut);
   const zoom = interpolate(t, [start, end], [1.04, 1.12], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  if (wide)
+    return (
+      <AbsoluteFill style={{ opacity: o, backgroundColor: C.black }}>
+        <AbsoluteFill style={{ opacity: out }}>
+          <div style={{ position: "absolute", left: 0, top: 0, width: WIDE.panelW + 120, height: WIDE.H, overflow: "hidden" }}>
+            <Img
+              src={staticFile("img/buffett_ku_2005.jpg")}
+              style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 22%", transform: `scale(${zoom})`, filter: "grayscale(0.85) contrast(1.05) brightness(0.9)" }}
+            />
+            <AbsoluteFill style={{ background: "linear-gradient(90deg, rgba(11,11,12,0) 55%, rgba(11,11,12,0.7) 85%, #0B0B0C 100%)" }} />
+          </div>
+          <div style={{ position: "absolute", left: WIDE.panelW, right: 0, top: 330, textAlign: "center" }}>
+            <NameReveal text="WARREN BUFFETT" at={start + 0.3} size={92} />
+            <div style={{ margin: "18px auto 0", width: 320 * prog(t, start + 0.8, start + 1.4), height: 3, background: `linear-gradient(90deg, transparent, ${C.gold}, transparent)` }} />
+            <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 38, letterSpacing: "0.3em", color: C.white, marginTop: 20, opacity: prog(t, start + 0.9, start + 1.4) }}>1930 – 2026</div>
+            <div style={{ fontFamily: SERIF, fontStyle: "italic", fontWeight: 600, fontSize: 50, color: C.gold, marginTop: 34, opacity: prog(t, start + 0.15, start + 0.7) }}>Grazie, Warren.</div>
+          </div>
+          <div style={{ position: "absolute", top: 24, right: 30, fontFamily: SANS, fontWeight: 500, fontSize: 17, color: "rgba(255,255,255,0.5)", opacity: prog(t, start + 1.0, start + 1.6) }}>
+            Foto: Mark Hirschey, CC BY-SA 2.0 (Wikimedia Commons)
+          </div>
+        </AbsoluteFill>
+      </AbsoluteFill>
+    );
   return (
     <AbsoluteFill style={{ opacity: o, backgroundColor: C.black }}>
       <AbsoluteFill style={{ opacity: out }}>

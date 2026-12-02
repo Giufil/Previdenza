@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, OffthreadVideo, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import EDL from "../data/edl.json";
 import { FACE } from "../data/face";
-import { FACE_Y, easeInOut, outToOrig } from "../theme";
+import { FACE_Y, WIDE, easeInOut, outToOrig, useWide } from "../theme";
 
 /**
  * Re-framing of the edited take (public/media/talk_edit.mp4, already cut + tone-mapped).
@@ -27,34 +27,39 @@ export const Talk: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
+  const wide = useWide();
+  // frame geometry: 9:16 full frame, or the left panel of the 16:9 version (downscaled, so it stays sharp)
+  const G = wide
+    ? { w: WIDE.panelW, h: WIDE.H, s0: 0.9, s1: 0.925, faceX: WIDE.panelW / 2, faceY: 400, coverS: 1.15, coverY: 560 }
+    : { w: 1080, h: 1920, s0: 1.27, s1: 1.3, faceX: 540, faceY: FACE_Y, coverS: COVER.s, coverY: 800 };
   const o = outToOrig(t);
   const segIdx = Math.max(0, segs.findIndex((s) => t < s.n1));
   const seg = segs[segIdx] ?? segs[segs.length - 1];
   const drift = interpolate(t, [seg.n0, seg.n1], [0, 0.015], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  let S = (segIdx % 2 === 0 ? 1.27 : 1.3) + drift;
+  let S = (segIdx % 2 === 0 ? G.s0 : G.s1) + drift * (G.s0 / 1.27);
   const f = faceAt(o);
   let fx = f.x;
   let fy = f.y;
-  let tx = 540;
-  let ty = FACE_Y;
+  let tx = G.faceX;
+  let ty = G.faceY;
   // cover zoom: blend from face framing to a centred view of the book, then back
   const w = Math.min(
     interpolate(o, [COVER.a, COVER.a + 0.45], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: easeInOut }),
     interpolate(o, [COVER.b - 0.35, COVER.b], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: easeInOut }),
   );
   if (w > 0) {
-    S = S + (COVER.s - S) * w;
+    S = S + (G.coverS - S) * w;
     fx = fx + (COVER.x - fx) * w;
     fy = fy + (COVER.y - fy) * w;
-    ty = ty + (800 - ty) * w;
+    ty = ty + (G.coverY - ty) * w;
   }
   // translate so that (fx, fy) lands on (tx, ty); clamp so the frame is always fully covered
   let X = tx - fx * S;
   let Y = ty - fy * S;
-  X = Math.min(0, Math.max(1080 - 1080 * S, X));
-  Y = Math.min(0, Math.max(1920 - 1920 * S, Y));
+  X = Math.min(0, Math.max(G.w - 1080 * S, X));
+  Y = Math.min(0, Math.max(G.h - 1920 * S, Y));
   return (
-    <AbsoluteFill style={{ overflow: "hidden", backgroundColor: "black" }}>
+    <AbsoluteFill style={{ overflow: "hidden", backgroundColor: "black", width: G.w, height: G.h }}>
       <OffthreadVideo
         src={staticFile("media/talk_edit.mp4")}
         muted
