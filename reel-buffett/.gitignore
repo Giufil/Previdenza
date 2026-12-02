@@ -1,0 +1,8 @@
+node_modules
+dist
+out
+build
+.DS_Store
+# heavy media: not versioned (kept locally / delivered separately)
+public/media/*.mp4
+audio/out/
