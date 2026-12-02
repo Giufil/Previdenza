@@ -1,0 +1,5 @@
+output/stills/
+output/*.jpg
+output/*.png
+output/video_noaudio.mp4
+output/render.log
