@@ -8,7 +8,7 @@ import { BAND, C, SANS, SERIF, easeInOut } from "../theme";
  * Fully visible on frame 0, so it is also the video thumbnail.
  */
 export const COVER_S = 1.2;
-const STILL_FRAME = 36; // edited take at 1.2 s: mouth closed, eyes on camera
+const STILL_FRAME = 804; // edited take at 26.8 s: neutral expression, mouth closed, eyes on camera
 const TS = "0 3px 8px rgba(0,0,0,0.85), 0 0 30px rgba(0,0,0,0.6)";
 
 export const Cover: React.FC = () => {
