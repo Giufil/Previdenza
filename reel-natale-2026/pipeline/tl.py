@@ -1,4 +1,4 @@
-"""Taglio delle sole pause vere (soglia -50 dB) + velocita' leggermente aumentata nelle frasi lente."""
+"""Taglio delle sole pause vere (soglia -50 dB) ; velocita' originale."""
 import json,numpy as np
 from scipy.io import wavfile
 F=30
@@ -47,25 +47,10 @@ for x,y in rem:
 t=.30;keep=[]
 for x,y in M: keep.append([t,x]);t=y
 keep.append([t,127.0]);keep=[k for k in keep if k[1]-k[0]>.35]
-# suddivide a fine frase, cosi' la velocita' si adatta frase per frase
-K=[]
-for s0,e0 in keep:
-    p=[s0]
-    for u,v in zip(W,W[1:]):
-        m=(u['e']+v['s'])/2
-        if u['w'][-1] in '.,' and s0+1.2<m<e0-1.2 and m-p[-1]>1.2: p.append(m)
-    p.append(e0);K+=[[x,y] for x,y in zip(p,p[1:])]
-keep=K
-def rate(s,e):
-    c=sum(len(w['w']) for w in W if w['s']>=s-.1 and w['e']<=e+.15);d=sum(w['e']-w['s'] for w in W if w['s']>=s-.1 and w['e']<=e+.15);return c/max(d,.1)
 off=0;cuts=[]
 for s,e in keep:
-    q=rate(s,e);sp=float(np.clip(1.055+(16.5-q)*.02,1.04,1.11))
-    if s<4.3: sp=1.02          # hook: ritmo naturale
-    if s>112: sp=min(sp,1.045)  # auguri: caldi, non affrettati
-    if s>125.9: sp=1.0
-    n=round((e-s)/sp*F);sp=(e-s)*F/n
-    cuts.append(dict(s=round(s,4),e=round(e,4),dst=off,n=n,r=round(sp,5),q=round(q,1)));off+=n
+    n=int((e-s)*F+1e-6)                      # velocita' originale: nessuno stiramento
+    cuts.append(dict(s=round(s,4),e=round(s+n/F,4),dst=off,n=n,r=1.0));off+=n
 HOLD=42
 json.dump(dict(fps=F,cuts=cuts,body=off,hold=HOLD,total=off+HOLD,shots=shots),open('w/tl.json','w'))
 if __name__=='__main__':

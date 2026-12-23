@@ -4,32 +4,19 @@ from scipy import signal as sg
 SR=48000;rng=np.random.default_rng(7)
 J=json.load(open('rem/src/project.json'));T=J['tl'];Z=json.load(open('rem/src/scenes.json'));sc,mk=Z['sc'],Z['mk']
 N=int(T['total']/30*SR)
-# ---- voce: tagli con dissolvenza incrociata breve
-raw=wavfile.read('w/a48.wav')[1].astype(np.float32)/32768
-raw=raw.mean(1) if raw.ndim>1 else raw
-# livello parola per parola: rialza solo le parole deboli (fine frase, "nostre tasche", "Anthropic")
-W=json.load(open('w/words.json'));H=480;gd=np.zeros(len(raw)//H+1)
-for w in W:
-    i,j=int(w['s']*SR),int(w['e']*SR)
-    if j-i<2400: continue
-    z=raw[i:j];r=np.sqrt(np.convolve(z**2,np.ones(1440)/1440,'same')[::H]);lv=20*np.log10(np.percentile(r,75)+1e-6)
-    gd[i//H:j//H+8]=np.clip(.65*(-22-lv),0,7)
-for s0,e0,g in [(14.94,16.02,3.5),(16.02,16.32,6),(16.32,16.90,11),(48.18,48.42,3),(48.42,48.92,9)]: gd[int(s0*100):int(e0*100)]=g
-k_=np.hanning(9);gd=np.convolve(gd,k_/k_.sum(),'same')
-raw=raw*10**(np.interp(np.arange(len(raw)),np.arange(len(gd))*H,gd)/20).astype(np.float32)
-v=np.zeros(N+SR,np.float32);x=int(.012*SR);PAD=int(.25*SR)
-for q,c in enumerate(T['cuts']):
-    a=int(c['s']*SR);b=int(c['e']*SR);seg=np.zeros(b-a+2*PAD,np.float32);lo=max(0,a-PAD);hi=min(len(raw),b+PAD);seg[lo-(a-PAD):lo-(a-PAD)+hi-lo]=raw[lo:hi]
-    # stiramento temporale senza cambiare il tono della voce
-    p=subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar','48000','-ac','1','-i','-','-af',f"rubberband=tempo={c['r']}:formant=preserved:pitchq=quality:transients=mixed",'-f','f32le','-'],input=seg.tobytes(),capture_output=True,check=True)
-    y=np.frombuffer(p.stdout,np.float32);n=round(c['n']/30*SR);o=round(c['dst']/30*SR);u=round(PAD/c['r'])-x//2
-    s=y[u:u+n+x].copy();s=np.pad(s,(0,n+x-len(s)));w=np.ones(len(s));w[:x]=np.sin(np.linspace(0,np.pi/2,x))**2;w[-x:]=np.cos(np.linspace(0,np.pi/2,x))**2;s=s*w
+# ---- voce: catena leggera (voce.py), tagli con dissolvenza breve, tempo originale
+import voce as _v
+raw=wavfile.read('w/voce_pulita.wav')[1].astype(np.float32);v=np.zeros(N+SR,np.float32);x=int(.014*SR)
+for c in T['cuts']:
+    a=round(c['s']*SR);n=round(c['n']/30*SR);o=round(c['dst']/30*SR);s=raw[a-x//2:a+n+x//2].copy();w=np.ones(len(s));w[:x]=np.sin(np.linspace(0,np.pi/2,x))**2;w[-x:]=np.cos(np.linspace(0,np.pi/2,x))**2;s=s*w
     d=o-x//2
     if d<0: s=s[-d:];d=0
     v[d:d+len(s)]+=s
-wavfile.write('w/v0.wav',SR,v[:N])
-subprocess.run("ffmpeg -v error -y -i w/v0.wav -af highpass=f=75,afftdn=nr=8:nf=-48,equalizer=f=250:t=q:w=1:g=-1.5,equalizer=f=3500:t=q:w=1.2:g=2,deesser=i=0.25,acompressor=threshold=-20dB:ratio=2.8:attack=8:release=120:makeup=2,loudnorm=I=-15:TP=-2:LRA=6 -ar 48000 -c:a pcm_f32le w/voice.wav",shell=True,check=True)
-voice=wavfile.read('w/voice.wav')[1];voice=np.pad(voice,(0,max(0,N-len(voice))))[:N]
+voice=v[:N]
+def lufs(z):
+    wavfile.write('w/_l.wav',SR,z.astype(np.float32));r=subprocess.run('ffmpeg -hide_banner -nostats -i w/_l.wav -af ebur128=framelog=quiet -f null -'.split(),capture_output=True,text=True).stderr
+    return float(r.split('I:')[-1].split('LUFS')[0])
+voice=voice*10**((-15-3.0-lufs(voice))/20)      # mono; in stereo vale +3 LU
 # ---- effetti sintetizzati
 t=lambda d:np.arange(int(d*SR))/SR
 def env(d,a,p=3): q=t(d);return np.minimum(q/a,1)*np.exp(-p*np.maximum(q-a,0)/d*2)
@@ -95,11 +82,12 @@ add(S('fin')-10,whoosh(.8),.6);
 add(mk['piano']-2,pop(),.6)
 fx=fx[:N]
 rms=lambda z:np.sqrt((z**2).mean());mus=0
-mix=voice[:,None]*np.ones(2)+mus+fx*.42
+fx=sg.sosfilt(sg.butter(2,170,'high',fs=SR,output='sos'),fx,axis=0)*.42*.45      # effetti discreti, senza colpi bassi
+mix=voice[:,None]*np.ones(2)+fx
 wavfile.write('w/mix0.wav',SR,mix.astype(np.float32))
-for n,z in dict(voice=voice,fx=fx*.42).items(): wavfile.write(f'w/st_{n}.wav',SR,z.astype(np.float32))
-subprocess.run("ffmpeg -v error -y -i w/mix0.wav -af alimiter=limit=0.84:attack=3:release=60:level=0,loudnorm=I=-14:TP=-1.2:LRA=8,aresample=48000 -c:a pcm_s16le w/mix.wav",shell=True,check=True)
-db=lambda z:round(20*np.log10(rms(z)+1e-9),1);print('voce',db(voice),'fx',db(fx*.42),'picco fx',round(float(np.abs(fx*.42).max()),2))
+for n,z in dict(voice=voice,fx=fx).items(): wavfile.write(f'w/st_{n}.wav',SR,z.astype(np.float32))
+subprocess.run("ffmpeg -v error -y -i w/mix0.wav -af alimiter=limit=0.82:attack=4:release=80:level=0,volume=0.5dB -c:a pcm_s16le w/mix.wav",shell=True,check=True)
+db=lambda z:round(20*np.log10(rms(z)+1e-9),1);print('voce',db(voice),'fx',db(fx),'picco fx',round(float(np.abs(fx).max()),2))
 for n_,s0,e0 in [('direttamente nelle nostre',14.96,16.3),('tasche',16.32,16.85),('Anthropic',48.18,48.88)]:
     from prep import mp
     print(n_,db(voice[int(mp(s0)/30*SR):int(mp(e0)/30*SR)]))
