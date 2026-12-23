@@ -10,43 +10,30 @@ def segm():
         c=[np.squeeze(m.numpy_view()) for m in s.segment(im).confidence_masks]
         return c[0],c[3]   # sfondo, pelle viso
     return f
-# parametri per tipo di inquadratura: wide = controluce, self = selfie
-P={'wide':dict(bp=np.array([16,10.5,13.5]),wb=np.array([.955,1.012,1.0]),exp=1.09,person=.20,face=.27,con=.08,sat=1.03,hi=.8,skin=(-.8,4.6)),
-   'self':dict(bp=np.array([4,3,4.]),wb=np.array([.98,1.0,1.012]),exp=1.03,person=.05,face=.15,con=.08,sat=1.02,hi=.35,skin=(-.2,2.0))}
+# curve di luminosita' (Lab L): portano nastri/albero delle riprese larghe ai valori delle riprese centrali
+P={'wide':dict(x=[0,8,14,24,36,46,58,70,84,93,100],y=[0,1,4,12.5,23,33.5,49,65,82,90,95],face=16.5,body=2.5,a=(1.2,-1.2),b=(1.2,2.8),skin=(-.6,5.4),sat=.14,sharp=.42,clar=.20),
+   'self':dict(x=[0,4,12,24,42,60,80,95,100],y=[0,1,8.5,21,41,61.5,82,95,99],face=3.5,body=0,a=(1.2,0.2),b=(1.2,.6),skin=(.4,3.6),sat=.14,sharp=.12,clar=.10)}
 def grade(bgr,bgm,face,kind):
-    """bgm/face: maschere piccole gia' smussate nel tempo"""
     p=P[kind];H,W=bgr.shape[:2]
-    x=bgr.astype(np.float32)
-    x=(x-p['bp'].astype(np.float32))*(255/(255-p['bp'])).astype(np.float32); np.clip(x,0,255,x)
-    x*=p['wb'].astype(np.float32)*p['exp']
-    y=cv2.cvtColor(np.minimum(x,255),cv2.COLOR_BGR2GRAY)/255
-    per=cv2.GaussianBlur(1-bgm,(0,0),14); fa=cv2.GaussianBlur(face,(0,0),16)
-    g=1+p['person']*per+p['face']*np.clip(fa*1.25,0,1)
-    g=cv2.resize(g.astype(np.float32),(W,H),interpolation=cv2.INTER_LINEAR)
-    g=1+(g-1)*(1-np.clip((y-.62)/.33,0,1))      # protegge camicia e alte luci
-    x*=g[...,None]
-    x/=255
-    # spalla morbida sulle alte luci
-    k=.80; o=x>k; x[o]=k+(1-k)*(1-np.exp(-(x[o]-k)/(1-k)))
-    # contrasto a S
-    c=p['con']; x=np.clip(x,0,1); x=x*(1-c)+c*(x*x*(3-2*x))
-    lab=cv2.cvtColor(x.astype(np.float32),cv2.COLOR_BGR2LAB); L=lab[...,0]
-    h=np.clip((L-80)/16,0,1)*p['hi']
-    s=p['sat']*(1-h)
-    # toni split: ombre fredde, medi/luci leggermente caldi
-    sh=np.clip((35-L)/35,0,1); wm=np.clip((L-35)/40,0,1)*(1-h)
-    lab[...,1]=lab[...,1]*s-0.8*sh; lab[...,2]=lab[...,2]*s-1.6*sh+1.8*wm+h*.7
-    if kind=='wide':   # jeans: contiene il blu/ciano
-        bl=np.clip((-lab[...,2]-6)/14,0,1)*.32; lab[...,1]*=1-bl; lab[...,2]*=1-bl
-    fm=cv2.resize(fa.astype(np.float32),(W,H))
-    lab[...,1]+=fm*p['skin'][0]*-1; lab[...,2]+=fm*p['skin'][1]
-    # nitidezza (chiarezza locale) solo su luminanza
+    lab=cv2.cvtColor(bgr.astype(np.float32)/255,cv2.COLOR_BGR2LAB);L,A,B=cv2.split(lab)
+    up=lambda m,s:cv2.resize(cv2.GaussianBlur(m,(0,0),s).astype(np.float32),(W,H),interpolation=cv2.INTER_LINEAR)
+    fa=np.clip(up(face,9)*1.15,0,1);per=up(1-bgm,8)
+    lut=np.interp(np.linspace(0,100,2048),p['x'],p['y']).astype(np.float32)
+    lut=cv2.GaussianBlur(lut.reshape(1,-1),(0,0),28,borderType=cv2.BORDER_REPLICATE).ravel()   # curva morbida
+    L0=L;L=lut[np.clip(L*20.47,0,2047).astype(np.int32)]
+    lift=(p['face']*fa+p['body']*per)*np.clip(L/18,0,1)*(1-np.clip((L-62)/24,0,1)); L=L+lift
+    # chiarezza locale + nitidezza, solo luminanza
+    b=cv2.resize(cv2.GaussianBlur(cv2.resize(L,(W//4,H//4),interpolation=cv2.INTER_AREA),(0,0),10),(W,H))
+    L=L+p['clar']*(L-b)*(1-.6*fa)*np.clip((92-L)/14,0,1)
+    L=np.clip(L+p['sharp']*(L-cv2.GaussianBlur(L,(0,0),1.4)),0,100)
+    hi=np.clip((L0-82)/12,0,1)
+    A=A*p['a'][0]+p['a'][1]*(1-hi);B=B*p['b'][0]+p['b'][1]*(1-hi)
+    ch=np.hypot(A,B);v=1+p['sat']*np.clip(ch/20,0,1)*np.clip((62-ch)/25,0,1)*(1-fa)   # vividezza senza bruciare i rossi
+    A*=v*(1-.75*hi);B*=v*(1-.75*hi)
     if kind=='wide':
-        b=cv2.GaussianBlur(cv2.resize(L,(W//4,H//4),interpolation=cv2.INTER_AREA),(0,0),9)
-        b=cv2.resize(b,(W,H)); L=L+.12*(L-b)*np.clip((92-L)/15,0,1)
-        L=L+.28*(L-cv2.GaussianBlur(L,(0,0),1.3))
-        lab[...,0]=np.clip(L,0,100)
-    out=cv2.cvtColor(lab,cv2.COLOR_LAB2BGR)
+        j=np.clip((-B-10)/14,0,1)*.25;A*=1-j;B*=1-j
+    A=A+fa*p['skin'][0];B=B+fa*p['skin'][1]
+    out=cv2.cvtColor(cv2.merge([L,A,B]),cv2.COLOR_LAB2BGR)
     return (np.clip(out,0,1)*255+.5).astype(np.uint8)
 if __name__=='__main__':
     f=segm();R=[]

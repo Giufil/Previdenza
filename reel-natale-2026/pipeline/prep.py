@@ -1,11 +1,19 @@
 import json,datetime as d,re
 T=json.load(open('w/tl.json'));F=30
 def mp(t):
-    f=t*F
     for c in T['cuts']:
-        if f<c['src']: return c['dst']
-        if f<c['src']+c['n']: return c['dst']+f-c['src']
+        if t<c['s']: return c['dst']
+        if t<c['e']: return c['dst']+(t-c['s'])*F/c['r']
     return T['body']
+# stacchi reali (salti e cambi di inquadratura): le sole variazioni di velocita' non contano
+_m={0}
+for p,c in zip(T['cuts'],T['cuts'][1:]):
+    if c['s']-p['e']>.02: _m.add(c['dst'])
+for x in T['shots']: _m.add(round(mp(x)))
+T['marks']=[]
+for x in sorted(_m):
+    if not T['marks'] or x-T['marks'][-1]>4: T['marks'].append(x)
+T['wideIn']=round(mp(8.1));T['wideOut']=round(mp(112.97))
 W=json.load(open('w/words.json'))
 R={5:'il',26:'in Medio',32:'Stretto',34:'Hormuz',52:'Bollette',55:'e',131:"L'S&P 500",155:'Borsa',225:'Borsa',159:'Anthropic.',177:'Nvidia,',183:'Huang,',188:'di',217:'Nvidia',245:'proprio',246:'i',277:'L'}
 skip={56}
@@ -54,4 +62,3 @@ for n,k in dict(brent='BZF',spx='GSPC',nvda='NVDA',sox='SOX',gold='GCF',btc='BTC
 if __name__=='__main__':
     json.dump(dict(tl=T,caps=caps,data=D),open('rem/src/project.json','w'),ensure_ascii=False)
     print(' | '.join(' '.join(x['w'] for x in c['words']) for c in caps))
-    for t in [8.1,108.5333,113.2,126.4]: print(t,mp(t)/30)

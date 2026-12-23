@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill,Sequence,OffthreadVideo,Audio,Img,Freeze,staticFile,useCurrentFrame,interpolate,random,Easing} from 'remotion';
-import P from './project.json';import S from './scenes.json';import GEO from './geo.json';
-import {C,FF,ip,sp,it,pct,cl,ease,Panel,KB,Head,Src,Big,Line,Card,Logo} from './ui';
+import P from './project.json';import S from './scenes.json';import GEO from './geo.json';import NEWS from './news.json';
+import {Hold,C,FF,ip,sp,it,pct,cl,ease,Panel,KB,Head,Src,Big,Line,Card,Logo} from './ui';
 import {siNvidia,siSpacex,siAnthropic,siBitcoin} from 'simple-icons';
 const sc:any=S.sc,mk:any=S.mk,D:any=P.data;
 const last=(k:string)=>D[k].pts[D[k].pts.length-1][1];const ytd=(k:string)=>(last(k)/D[k].base-1)*100;
@@ -11,10 +11,10 @@ const MES=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','di
 const dd=(n:number)=>{const d=new Date(Date.UTC(2026,0,n));return d.getUTCDate()+' '+MES[d.getUTCMonth()]};
 const DATA='22/12/2026';
 /* ---------- parlato: punch-in alternati ad ogni taglio ---------- */
-const Speaker=()=>{const f=useCurrentFrame();const cuts=P.tl.cuts;const body=P.tl.body;const g=Math.min(f,body-1);
- const marks:number[]=[];cuts.forEach((c:any)=>{marks.push(c.dst);P.tl.shots.forEach((s:number)=>{if(s>c.src&&s<c.src+c.n)marks.push(c.dst+s-c.src)})});marks.sort((a,b)=>a-b);
+const Speaker=()=>{const f=useCurrentFrame();const body=P.tl.body;const g=Math.min(f,body-1);
+ const marks:number[]=(P.tl as any).marks;
  const i=marks.filter(m=>m<=g).length-1;const st=marks[i],en=marks[i+1]??P.tl.total;
- const wide=g<sc.teaser[1]||g>=3179;const base=wide?[1.0,1.1,1.04][i%3]:[1.0,1.055][i%2];const dir=i%2?-1:1;
+ const wide=g<(P.tl as any).wideIn||g>=(P.tl as any).wideOut;const base=wide?[1.0,1.1,1.04][i%3]:[1.0,1.055][i%2];const dir=i%2?-1:1;
  const k=interpolate(f,[st,en],dir>0?[0,.035]:[.035,0]);
  const hit=f>=mk.y2026?ip(f,mk.y2026,mk.y2026+4)*(1-ip(f,mk.y2026+4,mk.y2026+22)):0;
  const s=(f>=body?1.02:base+k)+(f<130?hit*.05:0);const sx=f<130?Math.sin(f*2.4)*9*hit:0;
@@ -65,7 +65,8 @@ const Infl=({len}:{len:number})=>{const f=useCurrentFrame();const B=[['Energia r
  {B.map(([n,v]:any,i:number)=><div key={n} style={{marginTop:i?26:0}}><div style={{display:'flex',justifyContent:'space-between',fontSize:29,fontWeight:600}}><span>{n}</span><b style={{color:C.or,fontWeight:800,fontSize:40}}>{pct(v*ip(f,16+i*6,40+i*6))}</b></div><div style={{height:26,background:'rgba(255,255,255,.12)',borderRadius:14,marginTop:10}}><div style={{height:26,width:`${v/70*100*ip(f,16+i*6,40+i*6)}%`,borderRadius:14,background:`linear-gradient(90deg,${C.or},${C.y})`}}/></div></div>)}</Card>
  <Src y={1230}>Variazione annua dei prezzi al consumo (NIC), dato definitivo. Fonte: Istat, 16/12/2026</Src></Panel>};
 const Ecb=({len}:{len:number})=>{const f=useCurrentFrame();const a0=sc.ecb[0];const A=[mk.tre1-a0,mk.tre2-a0,mk.tre3-a0];const st=[['Giugno','2,25%'],['Settembre','2,50%'],['Dicembre','2,75%']];const t=mk.s75-a0;
- return <Panel len={len} photo="ecb.jpg" dim={.6} pos="62% 50%"><Head k="BANCA CENTRALE EUROPEA" t="Tre rialzi nel 2026"/>
+ return <Panel len={len} photo="ecb.jpg" dim={.6} pos="62% 50%">{f<A[0]+4&&<AbsoluteFill style={{opacity:1-ip(f,A[0]-14,A[0]+2)}}><KB src="ecb.jpg" len={110} pos="62% 50%"/><AbsoluteFill style={{background:'linear-gradient(180deg,rgba(6,18,36,.9),rgba(6,18,36,.55) 20%,rgba(6,18,36,0) 36%,rgba(6,18,36,0) 58%,rgba(6,18,36,.85) 80%)'}}/></AbsoluteFill>}<Head k="BANCA CENTRALE EUROPEA" t="Tre rialzi nel 2026"/>
+
  {st.map(([m,r],i)=>{const g=ip(f,A[i],A[i]+12);const h=190+i*125;return <div key={m} style={{position:'absolute',left:70+i*292,top:1210-h*g,width:270,height:h*g,borderRadius:'22px 22px 0 0',background:i===2?`linear-gradient(180deg,${C.y},${C.or})`:`linear-gradient(180deg,${C.teal},#0f4a5c)`,overflow:'hidden',fontFamily:FF,color:i===2?C.navy:'#fff',textAlign:'center',boxShadow:'0 20px 50px rgba(0,0,0,.4)'}}><div style={{fontSize:66,fontWeight:800,letterSpacing:-3,marginTop:24}}>{r}</div><div style={{fontSize:28,fontWeight:700,marginTop:4}}>{m}</div></div>})}
  {st.map((_,i)=>{const s=sp(f,A[i]+5,10);const h=190+i*125;return <div key={i} style={{position:'absolute',left:70+i*292+45,top:1210-h-78,width:180,textAlign:'center',padding:'9px 0',borderRadius:40,background:'#fff',color:C.navy,fontFamily:FF,fontWeight:800,fontSize:30,transform:`scale(${s})`}}>+25 pb</div>})}
  <div style={{position:'absolute',left:70,top:1210,width:854,height:4,background:'#fff'}}/>
@@ -96,19 +97,19 @@ const Ipo=({len}:{len:number})=>{const f=useCurrentFrame();const X=[{p:'musk.jpg
   <div style={{position:'absolute',left:28,bottom:24,display:'flex',alignItems:'center',gap:22,color:'#fff'}}><Logo d={x.i} size={98} bg={i?'#D97757':'#000'}/><div><div style={{fontSize:42,fontWeight:800}}>{x.n} <span style={{fontSize:25,color:C.y}}>{x.t}</span></div><div style={{fontSize:24,color:C.mut,fontWeight:600}}>Nasdaq, {x.d}</div></div></div>
   <div style={{position:'absolute',right:28,bottom:26,textAlign:'right',color:'#fff'}}><Big v={x.v} at={x.at+8} size={64} style={{transformOrigin:'100% 50%'}} unit={n=>'$'+it(n,i?1:0)+' mld'}/><div style={{fontSize:23,fontWeight:600,marginTop:6}}>raccolti</div></div></div>})}
  <Src y={1384}>Collocamento privato di Anthropic escluso. Fonti: The National, Fox Business</Src></Panel>};
-const Huang=({len}:{len:number})=>{const f=useCurrentFrame();const j=mk.jensen-sc.huang[0];const s=ip(f,2,22);return <Panel len={len}>
- <div style={{position:'absolute',left:0,right:0,top:0,height:1330,overflow:'hidden',clipPath:`inset(0 0 ${(1-s)*100}% 0)`}}><KB src="huang.jpg" len={len} pos="23% 0%" z={[1.0,1.08]}/><div style={{position:'absolute',inset:0,background:`linear-gradient(180deg,rgba(6,18,36,.75) 0%,rgba(6,18,36,0) 26%,rgba(6,18,36,0) 55%,${C.navy} 100%)`}}/></div>
- <div style={{position:'absolute',left:70,top:232}}><div style={{transform:`scale(${sp(f,6)})`}}><Logo d={siNvidia.path} size={120} color="#fff" bg="#76B900"/></div></div>
- <Card at={j-4} style={{left:70,top:1120,width:800,padding:'26px 36px',borderLeft:`10px solid ${C.y}`,borderRadius:18}}><div style={{fontSize:56,fontWeight:800,letterSpacing:-1}}>Jensen Huang</div><div style={{fontSize:30,color:C.mut,fontWeight:600}}>Amministratore delegato, Nvidia</div></Card>
- <Src y={1310}>Il caso secondo le ricostruzioni di stampa. Fonte: Euronews, 16/12/2026</Src></Panel>};
-const Tag=()=>{const L=sc.tag[1]-sc.tag[0];return <Card at={4} end={L} style={{left:70,top:1205,width:860,padding:'20px 32px',borderLeft:`10px solid ${C.y}`,borderRadius:18}}><div style={{fontSize:25,fontWeight:700,color:C.y,letterSpacing:2}}>IL CASO NVIDIA</div><div style={{fontSize:32,whiteSpace:'nowrap',fontWeight:700,marginTop:6,lineHeight:1.25}}>Ricostruzioni di stampa, caso ancora aperto</div><div style={{fontSize:20,color:C.mut,marginTop:8}}>Fonte: Euronews, The National, 16/12/2026</div></Card>};
-const Chips=({len}:{len:number})=>{const f=useCurrentFrame();const p=ip(f,30,80,0,1,Easing.inOut(Easing.cubic));return <Panel len={len} photo="wafer.jpg" dim={.66}><Head k="SULLO SFONDO" t="Chip IA verso la Cina"/>
- <svg width="1080" height="700" style={{position:'absolute',top:520,left:0,fontFamily:FF}}><g transform={`translate(230,260) scale(${sp(f,12)})`}><circle r="135" fill="#061224" fillOpacity=".9" stroke="#76B900" strokeWidth="5"/><g transform="translate(-60,-60) scale(5)"><path d={siNvidia.path} fill="#76B900"/></g></g>
- <path d="M385 230 Q 500 90 635 230" fill="none" stroke={C.y} strokeWidth="7" strokeDasharray="6 18" strokeLinecap="round" strokeDashoffset={-f*2} opacity={ip(f,24,34)}/>
- {f>28&&(()=>{const t=(f-28)%34/34;const x=(1-t)*(1-t)*385+2*(1-t)*t*500+t*t*635,y=(1-t)*(1-t)*230+2*(1-t)*t*90+t*t*230;return <g transform={`translate(${x},${y})`}><rect x="-30" y="-30" width="60" height="60" rx="9" fill={C.navy} stroke={C.y} strokeWidth="5"/><rect x="-13" y="-13" width="26" height="26" fill={C.y}/>{[-18,0,18].map(k=><g key={k} stroke={C.y} strokeWidth="5"><line x1={k} x2={k} y1="-42" y2="-30"/><line x1={k} x2={k} y1="30" y2="42"/><line y1={k} y2={k} x1="-42" x2="-30"/><line y1={k} y2={k} x1="30" x2="42"/></g>)}</g>})()}
- <g transform={`translate(790,260) scale(${sp(f,22)})`}><circle r="135" fill="#061224" fillOpacity=".9" stroke={C.red} strokeWidth="5"/><text y="16" textAnchor="middle" fontSize="50" fontWeight="800" fill="#fff">CINA</text></g></svg>
- <div style={{position:'absolute',left:70,top:1000,transform:`scale(${sp(f,64,11)}) rotate(-3deg)`,transformOrigin:'0 50%',fontFamily:FF,fontWeight:800,fontSize:50,color:C.y,border:`6px solid ${C.y}`,borderRadius:16,padding:'12px 30px',background:'rgba(6,18,36,.8)'}}>INDAGINI IN CORSO</div>
- <Src y={1240}>Presunta violazione dei controlli USA all’export. Schema illustrativo. Fonte: Yahoo Finance, Euronews</Src></Panel>};
+/* ---------- caso Nvidia: ritagli di giornale strappati ---------- */
+const Clip=({src,at,out,h,rot,y,marks,from}:{src:string,at:number,out?:number,h:number,rot:number,y:number,marks:[string,number][],from:number})=>{const f=useCurrentFrame();if(f<at)return null;
+ const k=ip(f,at,at+9,0,1,Easing.out(Easing.cubic));const dr=(f-at)*.012;const z=1+(f-at)*.00035;const push=out?ip(f,out,out+12):0;
+ return <div style={{position:'absolute',left:40,top:y,width:960,height:h,transform:`translate(${(1-k)*from-push*30}px,${(1-k)*-160-push*50}px) rotate(${rot+(1-k)*from*.02+dr*Math.sign(rot)-push*rot*2.2}deg) scale(${(1.28-.28*k)*z})`,filter:`drop-shadow(0 ${18+40*(1-k)}px ${22+30*(1-k)}px rgba(0,0,0,.55)) brightness(${1-push*.4})`}}>
+  <Img src={staticFile(src)} style={{width:960,height:h}}/>
+  <svg width="960" height={h} style={{position:'absolute',left:0,top:0,mixBlendMode:'multiply'}}>{marks.map(([id,t])=>((NEWS as any)[id] as number[][]).map((q,i)=>{const g=ip(f,t+i*4,t+i*4+7,0,1,Easing.inOut(Easing.quad));return g>0?<path key={id+i} d={`M${q[0]-5} ${q[1]+q[3]*.57} L${q[0]-5+(q[2]+10)*g} ${q[1]+q[3]*.54}`} stroke="#FFC93A" strokeWidth={q[3]*.62} fill="none" opacity=".92"/>:null}))}</svg></div>};
+const Huang=({len}:{len:number})=>{const f=useCurrentFrame();const o=sc.huang[0];const m=(k:string)=>mk[k]-o;const r=m('rel'),c=m('chipn');
+ return <Panel len={len}><Img src={staticFile('newsbg.png')} style={{position:'absolute',left:-110,top:-140,width:1300,height:2200,transform:`rotate(-4deg) scale(${1.03+f*.00018})`,filter:'grayscale(1) brightness(.62) blur(1.5px)'}}/>
+ <AbsoluteFill style={{background:'radial-gradient(75% 55% at 48% 42%,rgba(0,0,0,0) 30%,rgba(0,0,0,.55) 100%),linear-gradient(180deg,rgba(0,0,0,0) 66%,rgba(0,0,0,.8) 80%)'}}/>
+ <Clip src="n1.png" at={0} out={r} h={1130} rot={-2} y={200} from={-500} marks={[['a1',m('jensen')],['a2',m('scand')]]}/>
+ <Clip src="n2.png" at={r} out={c} h={1130} rot={1.8} y={215} from={700} marks={[['b1',m('rela')],['b2',m('sosp')],['b3',m('intel')]]}/>
+ <Clip src="n3.png" at={c} h={1000} rot={-1.6} y={280} from={-700} marks={[['c3',m('ill')],['c2',m('cina')],['c1',m('chipw')]]}/>
+ <Src y={1372}>Pagine illustrative, non articoli reali. Sospetti non provati. Fonti: CNBC, CBS News, Euronews, dicembre 2026</Src></Panel>};
 const Nvda=({len}:{len:number})=>{const f=useCurrentFrame();const m=mx('nvda'),n=mnAfter('nvda',m[0]);const at=mk.cinquanta-sc.nvda[0]-4;return <Panel len={len} tint={C.red}><Head k="TITOLO IN BORSA · 2026" t="Nvidia" logo={<Logo d={siNvidia.path} size={110} bg="#76B900"/>}/>
  <div style={{position:'absolute',left:70,top:420}}><Big v={(n[1]/m[1]-1)*100} at={at} size={170} color={C.red}/></div><div style={{position:'absolute',left:76,top:606,fontFamily:FF,fontSize:29,fontWeight:600,color:'#fff',lineHeight:1.35,opacity:ip(f,at+4,at+14)}}>dal massimo del {dd(m[0])} al minimo del {dd(n[0])}<br/><span style={{color:C.y}}>Al 22 dicembre: {pct((last('nvda')/m[1]-1)*100)} dal massimo</span></div>
  <Line pts={D.nvda.pts} at={8} dur={96} lo={100} hi={260} step={40} fmt={n=>n+' $'} y={760} h={520} color={C.red} base={false} marks={[{x:m[0],label:it(m[1],0)+' $',sub:'massimo, '+dd(m[0]),color:C.y,dy:-22,anchor:'end',dx:-24},{x:n[0],label:it(n[1],0)+' $',sub:dd(n[0]),color:'#fff',dy:-6,anchor:'end',dx:-36}]}/>
@@ -146,9 +147,9 @@ const Caps=()=>{const f=useCurrentFrame();const g:any=(P.caps as any[]).find(c=>
  return <div style={{position:'absolute',left:60,right:60,top:1448,height:130,display:'flex',alignItems:'center',justifyContent:'center'}}><div style={{fontFamily:FF,fontWeight:800,fontSize:74,letterSpacing:-2,whiteSpace:'nowrap',display:'flex',gap:27}}>
  {g.words.map((w:any,i:number)=>{const nx=g.words[i+1];const on=f>=w.s-1&&(!nx||f<nx.s-1);const past=nx&&f>=nx.s-1;const en=ip(f,g.s-1+i*1.2,g.s+4+i*1.2);const pop=on?1+.09*Math.exp(-(f-w.s+1)/4):1;
   return <span key={i} style={{display:'inline-block',color:on?C.y:'#fff',opacity:.15+.85*en,transform:`translateY(${(1-en)*26}px) scale(${pop})`,WebkitTextStroke:'11px rgba(5,14,28,.82)',paintOrder:'stroke fill',textShadow:'0 6px 18px rgba(0,0,0,.55)'} as any}>{w.w}</span>})}</div></div>};
-const FULL:any={map:MapS,brent:Brent,infl:Infl,ecb:Ecb,bond:Bond,spx:Spx,ipo:Ipo,huang:Huang,chips:Chips,nvda:Nvda,sox:Sox,gold:Gold,btc:Btc,recap:Recap};
-const CARD:any={hook:Hook,teaser:Teaser,mutuo:Mutuo,tag:Tag,div:Div,fin:Finale};
+const FULL:any={map:MapS,brent:Brent,infl:Infl,ecb:Ecb,bond:Bond,spx:Spx,ipo:Ipo,huang:Huang,nvda:Nvda,sox:Sox,gold:Gold,btc:Btc,recap:Recap};
+const CARD:any={hook:Hook,teaser:Teaser,mutuo:Mutuo,div:Div,fin:Finale};
 export const Reel=()=> <AbsoluteFill style={{background:'#000'}}><Speaker/>
  {Object.keys(CARD).map(k=>{const X=CARD[k];return <Sequence key={k} from={sc[k][0]} durationInFrames={sc[k][1]-sc[k][0]}><X/></Sequence>})}
- {Object.keys(FULL).map(k=>{const X=FULL[k],n=sc[k][1]-sc[k][0];return <Sequence key={k} from={sc[k][0]} durationInFrames={n}><X len={n}/></Sequence>})}
+ {Object.keys(FULL).map(k=>{const X=FULL[k],n=sc[k][1]-sc[k][0],h=(S as any).cont.includes(k);return <Sequence key={k} from={sc[k][0]} durationInFrames={n+(h?10:0)}><Hold.Provider value={h}><X len={n}/></Hold.Provider></Sequence>})}
  <Caps/></AbsoluteFill>;

@@ -11,8 +11,9 @@ export const it=(n:number,dec=1)=>{const s=Math.abs(n).toFixed(dec).split('.');r
 export const pct=(n:number,dec=1)=>(n<0?'−':'+')+it(n,dec)+'%';
 export const seg=(d:number)=>['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'][d];
 /* pannello a tutto schermo con apertura/chiusura a lama diagonale: firma grafica del reel */
+export const Hold=React.createContext(false);
 export const Panel:React.FC<{len:number,children:any,inn?:boolean,out?:boolean,photo?:string,pos?:string,dim?:number,tint?:string}>=({len,children,inn=true,out=true,photo,pos='50% 50%',dim=.78,tint})=>{
- const f=useCurrentFrame();const a=inn?ip(f,0,10):1;const b=out?ip(f,len-7,len,0,1,Easing.in(Easing.cubic)):0;
+ const f=useCurrentFrame();const hold=React.useContext(Hold);const a=inn?ip(f,0,8):1;const b=out&&!hold?ip(f,len-7,len,0,1,Easing.in(Easing.cubic)):0;
  const x0=-30+160*a,y0=-30+160*b;
  const poly=`polygon(${y0}% 0%, ${x0}% 0%, ${x0-26}% 100%, ${y0-26}% 100%)`;
  return <AbsoluteFill>
