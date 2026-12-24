@@ -1,3 +1,5 @@
+"""Colore naturale: bilanciamento del bianco globale, curva unica, luci contenute.
+Nessuno schiarimento del viso. L'incarnato (viso, collo e mani) e' portato alla stessa tinta reale in tutte le riprese."""
 import cv2,numpy as np
 cv2.setNumThreads(1)
 def segm():
@@ -8,37 +10,33 @@ def segm():
     def f(bgr):
         im=mp.Image(image_format=mp.ImageFormat.SRGB,data=cv2.cvtColor(cv2.resize(bgr,(432,768),interpolation=cv2.INTER_AREA),cv2.COLOR_BGR2RGB))
         c=[np.squeeze(m.numpy_view()) for m in s.segment(im).confidence_masks]
-        return c[0],c[3]   # sfondo, pelle viso
+        return c[3],np.clip(.6*c[2]+c[3],0,1)      # viso; pelle (mani e collo con peso minore)
     return f
-# curve di luminosita' (Lab L): portano nastri/albero delle riprese larghe ai valori delle riprese centrali
-P={'wide':dict(x=[0,8,14,24,36,46,58,70,84,93,100],y=[0,1,4,12.5,23,33.5,49,65,82,90,95],face=16.5,body=2.5,a=(1.2,-1.2),b=(1.2,2.8),skin=(-.6,5.4),sat=.14,sharp=.42,clar=.20),
-   'self':dict(x=[0,4,12,24,42,60,80,95,100],y=[0,1,8.5,21,41,61.5,82,95,99],face=3.5,body=0,a=(1.2,0.2),b=(1.2,.6),skin=(.4,3.6),sat=.14,sharp=.12,clar=.10)}
-def grade(bgr,bgm,face,kind):
+P={'wide':dict(x=[0,8,14,24,36,46,58,70,84,93,100],y=[0,1.5,6,17,30,41,54,66,79,86,91],wb=(-2.2,5.0),g=(1.08,1.12),sharp=.35,clar=.16),
+   'self':dict(x=[0,4,12,24,42,60,80,95,100],y=[0,1.5,9.5,22.5,41.5,59,77,89,94],wb=(-.3,2.6),g=(1.04,1.10),sharp=.26,clar=.10)}
+TA,TB=15.8,15.0                                  # incarnato medio (Lab a,b), caldo e naturale
+def skinmean(bgr,face,kind):
+    """media a,b del viso dopo il bilanciamento: da qui lo scostamento verso l'incarnato di riferimento"""
+    p=P[kind];s=cv2.resize(bgr,(270,480),interpolation=cv2.INTER_AREA);lab=cv2.cvtColor(s.astype(np.float32)/255,cv2.COLOR_BGR2LAB)
+    m=(cv2.resize(face,(270,480))>.85)&(lab[...,0]>28)&(lab[...,0]<80)
+    if m.sum()<150: return None
+    a,b=lab[m][:,1].mean(),lab[m][:,2].mean();return np.array([a*p['g'][0]+p['wb'][0],b*p['g'][1]+p['wb'][1]])
+def grade(bgr,skin,mean,kind):
     p=P[kind];H,W=bgr.shape[:2]
-    lab=cv2.cvtColor(bgr.astype(np.float32)/255,cv2.COLOR_BGR2LAB);L,A,B=cv2.split(lab)
-    up=lambda m,s:cv2.resize(cv2.GaussianBlur(m,(0,0),s).astype(np.float32),(W,H),interpolation=cv2.INTER_LINEAR)
-    fa=np.clip(up(face,9)*1.15,0,1);per=up(1-bgm,8)
+    lab=cv2.cvtColor(bgr.astype(np.float32)/255,cv2.COLOR_BGR2LAB);L0,A,B=cv2.split(lab)
     lut=np.interp(np.linspace(0,100,2048),p['x'],p['y']).astype(np.float32)
-    lut=cv2.GaussianBlur(lut.reshape(1,-1),(0,0),28,borderType=cv2.BORDER_REPLICATE).ravel()   # curva morbida
-    L0=L;L=lut[np.clip(L*20.47,0,2047).astype(np.int32)]
-    lift=(p['face']*fa+p['body']*per)*np.clip(L/18,0,1)*(1-np.clip((L-62)/24,0,1)); L=L+lift
-    # chiarezza locale + nitidezza, solo luminanza
+    lut=cv2.GaussianBlur(lut.reshape(1,-1),(0,0),28,borderType=cv2.BORDER_REPLICATE).ravel()
+    L=lut[np.clip(L0*20.47,0,2047).astype(np.int32)]
+    sk=cv2.resize(cv2.GaussianBlur(skin,(0,0),2.2).astype(np.float32),(W,H),interpolation=cv2.INTER_LINEAR)
+    ch0=np.hypot(A,B);hi=np.clip((L0-80)/14,0,1)
+    red=np.clip((ch0-34)/18,0,1)                                     # i rossi gia' saturi restano com'erano
+    A=A*(1+(p['g'][0]-1)*(1-red))+p['wb'][0]*(1-.5*hi)*(1-red);B=B*(1+(p['g'][1]-1)*(1-red))+p['wb'][1]*(1-.45*hi)*(1-red)
+    # pelle: stessa tinta ovunque; camicia, denti e occhi esclusi (poco colorati e chiari), barba e ombre attenuate
+    if mean is not None:
+        ws=np.clip((ch0-3)/6,0,1)*np.clip((L0-10)/22,0,1);w=sk*np.maximum(ws,.45)
+        A+=w*np.clip(TA-mean[0],-6,6);B+=w*np.clip(TB-mean[1],0,15)
+        L=L-w*np.maximum(L-58,0)*.18                                 # luci del viso morbide, mai bianche
     b=cv2.resize(cv2.GaussianBlur(cv2.resize(L,(W//4,H//4),interpolation=cv2.INTER_AREA),(0,0),10),(W,H))
-    L=L+p['clar']*(L-b)*(1-.6*fa)*np.clip((92-L)/14,0,1)
-    L=np.clip(L+p['sharp']*(L-cv2.GaussianBlur(L,(0,0),1.4)),0,100)
-    hi=np.clip((L0-82)/12,0,1)
-    A=A*p['a'][0]+p['a'][1]*(1-hi);B=B*p['b'][0]+p['b'][1]*(1-hi)
-    ch=np.hypot(A,B);v=1+p['sat']*np.clip(ch/20,0,1)*np.clip((62-ch)/25,0,1)*(1-fa)   # vividezza senza bruciare i rossi
-    A*=v*(1-.75*hi);B*=v*(1-.75*hi)
-    if kind=='wide':
-        j=np.clip((-B-10)/14,0,1)*.25;A*=1-j;B*=1-j
-    A=A+fa*p['skin'][0];B=B+fa*p['skin'][1]
+    L=L+p['clar']*(L-b)*(1-.7*sk);L=np.clip(L+p['sharp']*(L-cv2.GaussianBlur(L,(0,0),1.3)),0,100)
     out=cv2.cvtColor(cv2.merge([L,A,B]),cv2.COLOR_LAB2BGR)
     return (np.clip(out,0,1)*255+.5).astype(np.uint8)
-if __name__=='__main__':
-    f=segm();R=[]
-    for t,k in [('0.5','wide'),('6','wide'),('114','wide'),('126.8','wide'),('30','self'),('60','self')]:
-        a=cv2.imread(f'w/f_{t}.jpg');b,c=f(a);g=grade(a,b,c,k)
-        R.append(np.vstack([cv2.resize(z,(400,711),interpolation=cv2.INTER_AREA) for z in (a,g)]))
-        cv2.imwrite(f'w/g_{t}.png',g)
-    cv2.imwrite('w/gs.jpg',np.hstack(R),[1,93])
