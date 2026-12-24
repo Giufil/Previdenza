@@ -15,12 +15,13 @@
 | Giornale: chip | Wafer300mm-LargeIC-testset.jpg | ISCIX-Ex | CC0 |
 | Semiconduttori | Nvidia TU104-400-A1 DSCx3.jpg | Fritzchens Fritz | CC0 |
 | Oro | 400-oz-Gold-Bars-AB-01.jpg | Andrzej Barabasz (Chepry) | CC BY-SA 4.0 |
+| Copertina: Borsa di New York | NYSE, Wall Street, Manhattan, New York, 10 Feb. 2008.jpg | Phillip Capper | CC BY 2.0 |
 
 Le foto sono state ritagliate e scurite. Loghi: Simple Icons; i marchi restano dei rispettivi titolari.
-Mappa: Natural Earth (pubblico dominio). Font: Sora, Playfair Display, Old Standard TT, UnifrakturCook (OFL).
+Mappa: Natural Earth (pubblico dominio). Font: Sora, Playfair Display, Old Standard TT, UnifrakturCook, Poppins (OFL).
 
 ## Testo breve per la didascalia
-Foto: J. DiNisio, G. Skidmore, A. Barabasz (CC BY-SA 4.0), I. Radic, B. G. Ward, TechCrunch (CC BY 2.0), via Wikimedia Commons.
+Foto: J. DiNisio, G. Skidmore, A. Barabasz (CC BY-SA 4.0), I. Radic, B. G. Ward, P. Capper, TechCrunch (CC BY 2.0), via Wikimedia Commons.
 
 ## Audio
 Nessuna musica: solo voce ed effetti sonori sintetizzati.
